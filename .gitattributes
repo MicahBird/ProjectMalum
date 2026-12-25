@@ -3,3 +3,4 @@ malum-xlate/COMMIT export-subst
 # Mesa patches: blank context lines are a single space by format
 malum-metal/drm-xnu/mesa-patches/*.patch -whitespace
 malum-metal/mesa/patches/*.patch -whitespace
+malum-xlate/rk3588/*.patch -whitespace

@@ -1,0 +1,13 @@
+diff --git a/plat/rockchip/rk3588/rk3588_def.h b/plat/rockchip/rk3588/rk3588_def.h
+index 412495a..d07bfcf 100644
+--- a/plat/rockchip/rk3588/rk3588_def.h
++++ b/plat/rockchip/rk3588/rk3588_def.h
+@@ -169,7 +169,7 @@
+  * UART related constants
+  **************************************************************************/
+ #define RK_DBG_UART_BASE		UART2_BASE
+-#define RK_DBG_UART_BAUDRATE		1500000
++#define RK_DBG_UART_BAUDRATE		115200
+ #define RK_DBG_UART_CLOCK		24000000
+ 
+ /******************************************************************************

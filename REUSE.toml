@@ -120,6 +120,12 @@ precedence = "override"
 SPDX-FileCopyrightText = ["Arm Limited and Contributors", "2026 pectin contributors", "2026 cam396"]
 SPDX-License-Identifier = "BSD-3-Clause AND MIT"
 
+[[annotations]]
+path = "malum-xlate/rk3588/tf-a-console.patch"
+precedence = "override"
+SPDX-FileCopyrightText = ["Rockchip, Inc.", "2026 cam396"]
+SPDX-License-Identifier = "BSD-3-Clause"
+
 # Legacy generator embedding XNU mac_policy fragments (also stated in its own header).
 [[annotations]]
 path = "tools/prepare-mac-v80-backport.py"

@@ -99,6 +99,16 @@ It includes the [TF-A BSD-3-Clause license](malum-xlate/rpi5/tf-a.txt),
 [runtime notices](malum-xlate/rpi5/tf-a-runtime.txt), [LLVM license](licenses/llvm.txt)
 and both projects' MIT notices.
 
+## Orange Pi 5 boot chain
+
+`malum-xlate/build_opi5_firmware.py` builds [U-Boot v2026.10](https://github.com/u-boot/u-boot/tree/5508406582f6f7120dce0c4b3059819a41788db2)
+(GPL-2.0), [Trusted Firmware-A v2.16.0](https://github.com/ARM-software/arm-trusted-firmware/tree/87cc230066271910096e025cf07376dba6c361d8)
+(BSD-3-Clause, with `malum-xlate/rk3588/tf-a-console.patch`) and libfdt from [dtc](https://github.com/dgibson/dtc/tree/8f48565e5cfedc74d3f7512f1e0188e9d85dc1de)
+(GPL-2.0-or-later OR BSD-2-Clause), and adds Rockchip's DDR initialisation binary from
+[rkbin](https://github.com/rockchip-linux/rkbin/tree/3e288fe814e059dd06833495f845cab04ac20a5c) under Rockchip's licence.
+None of these sources or binaries are in this repository. Anyone who passes the built image on has to meet all four
+licences, including U-Boot's source offer.
+
 ## HakiOS / DarwinTV AIR front end (host tool, fetched)
 
 [`malum-metal/air/build_air_host.sh`](malum-metal/air/build_air_host.sh) builds, on a
@@ -221,6 +231,7 @@ patch's context lines do not change the result. Summary:
 | `tools/prepare-mac-v80-backport.py` | `APSL-2.0` |
 | `malum-metal/mesa/patches/*.patch`, `malum-metal/drm-xnu/mesa-patches/*.patch` (Mesa, applied at build time) | `MIT` |
 | `malum-xlate/rpi5/syscnt.patch` (TF-A, applied at build time) | `BSD-3-Clause AND MIT` |
+| `malum-xlate/rk3588/tf-a-console.patch` (TF-A, applied at build time) | `BSD-3-Clause` |
 
 Of these, only the Mesa and TF-A patches feed a Pi 5 build. The rest are legacy
 x86-64 and QEMU bring-up records.

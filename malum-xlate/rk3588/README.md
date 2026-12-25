@@ -1,0 +1,78 @@
+# Orange Pi 5 (RK3588S) boot chain
+
+Experimental. **macOS does not boot on the Orange Pi 5 yet.** This directory builds a bootloader that can be read over
+a 115200 baud serial adapter, and a probe that reports what the later stages depend on.
+
+## Build
+
+`build_opi5_firmware.py` takes these pinned inputs and checks each SHA-256 before using it:
+
+| Input | Source |
+|---|---|
+| `--uboot` | `https://codeload.github.com/u-boot/u-boot/tar.gz/5508406582f6f7120dce0c4b3059819a41788db2` (v2026.10) |
+| `--tfa` | `https://codeload.github.com/ARM-software/arm-trusted-firmware/tar.gz/87cc230066271910096e025cf07376dba6c361d8` (v2.16.0, the Pi 5 armstub's archive) |
+| `--dtc` | `https://codeload.github.com/dgibson/dtc/tar.gz/8f48565e5cfedc74d3f7512f1e0188e9d85dc1de` (TF-A's submodule) |
+| `--rkbin` | a directory with `bin/rk35/rk3588_ddr_lp4_2112MHz_lp5_2400MHz_v1.24.bin`, `tools/ddrbin_tool.py` and `tools/ddrbin_param.txt` from [rockchip-linux/rkbin](https://github.com/rockchip-linux/rkbin) `3e288fe814e059dd06833495f845cab04ac20a5c` |
+
+```sh
+python3 malum-xlate/build_opi5_firmware.py --uboot uboot.tar.gz --tfa tfa.tar.gz --dtc dtc.tar.gz --rkbin rkbin/
+```
+
+It needs `aarch64-linux-gnu-gcc`, `make`, `bison`, `flex`, `swig`, `bc`, `dtc`, the OpenSSL, GnuTLS and libuuid headers,
+and Python's development headers, `setuptools` and `pyelftools`. Ubuntu 24.04 packages all of them.
+
+The output in `build/work` is `opi5-u-boot-rockchip.bin` and `opi5-probe.img`. DRAM initialisation is Rockchip's
+binary under [rkbin's licence](https://github.com/rockchip-linux/rkbin/blob/3e288fe814e059dd06833495f845cab04ac20a5c/LICENSE);
+it is fetched by you and never committed here.
+
+## Why 115200
+
+The vendor chain runs at 1,500,000 baud. The script sets 115200 in all three places that print: the DDR blob (with
+`ddrbin_tool.py`, then reads it back), TF-A (`tf-a-console.patch`; SPL passes BL31 no device tree to take a rate
+from) and U-Boot (`uboot.config`). 921600 can't be divided accurately from UART2's 24 MHz clock.
+
+## Install on the SD card
+
+The image goes to sector 64 and ends below sector 18,800 (9.2 MiB). If an OS is on the card, its first partition must
+start above that, or this overwrites it. On the Pi under Linux:
+
+```sh
+cat /sys/block/mmcblk0/mmcblk0p1/start          # must be 18800 or more; stop if it isn't
+dd if=/dev/mmcblk0 of=sd-boot-backup.bin bs=1M count=16   # copy this file off the card
+dd if=opi5-u-boot-rockchip.bin of=/dev/mmcblk0 bs=512 seek=64 conv=fsync
+cp opi5-probe.img /root/
+```
+
+A blank card can be written the same way from a Mac (`of=/dev/rdiskN`; check `diskutil list` first, a wrong number
+erases another disk).
+
+The BootROM tries SPI flash before the SD card. This needs the SPI flash to hold no bootloader. A board that does not
+boot from a bad card starts normally again once the card is rewritten; MASKROM mode with `rkdeveloptool` is the
+fallback.
+
+## Run the probe
+
+Connect the adapter to the three-pin debug UART (115200 8N1), power on, press a key to stop U-Boot's countdown, then:
+
+```text
+load mmc 1:1 ${kernel_addr_r} /root/opi5-probe.img
+booti ${kernel_addr_r} - ${fdtcontroladdr}
+```
+
+`mmc list` gives the card's number if `1:1` is not found. The probe prints and then waits; power off afterwards.
+
+## Board facts read under Linux
+
+From an Orange Pi 5 with 16 GB, DietPi with kernel 6.18.60:
+
+| | |
+|---|---|
+| Cores | 4 × Cortex-A55 r2p0 (MPIDR Aff1 0–3, boot), 4 × Cortex-A76 r4p0 (Aff1 4–7) |
+| System counter | 24 MHz |
+| PSCI | 1.1, SMC |
+| GIC-600 | GICD `0xfe600000`, GICR `0xfe680000` (128 KiB per core), MBI frame `0xfe610000` for SPIs 424–479 |
+| GIC security, vendor BL31 | `GICD_CTLR.DS=0`, `SCR_EL3.FIQ=1` |
+| RAM | `0x00200000`–`0xefffffff` and `0x100000000`–`0x3fbffffff` (top reserved from `0x3ec000000`), then two smaller ranges |
+| Debug UART | DW 8250 at `0xfeb50000`, 32-bit registers |
+| Ethernet PHY | Motorcomm YT8531 (ID `0x4f51e91b`) |
+| SPI NOR | 16 MiB, blank |
