@@ -61,6 +61,11 @@ booti ${kernel_addr_r} - ${fdtcontroladdr}
 
 `mmc list` gives the card's number if `0:1` is not found. The probe prints and then waits; power off afterwards.
 
+On an Orange Pi 5 with 16 GB, with this chain on the SD card, DDR init, TF-A and U-Boot printed at 115200 and the
+probe reported EL2, `MIDR_EL1=0x412fd050` (A55), `MPIDR_EL1=0x81000000`, `CNTFRQ_EL0=0x16e3600` (24 MHz),
+`ID_AA64MMFR0=0x101122` (16 KiB granule), `ID_AA64PFR0=0x11112222` (GICv3 registers) and `GICD_CTLR=0x10` (`DS=0`).
+Loading over TFTP hasn't been tried.
+
 ## Board facts read under Linux
 
 From an Orange Pi 5 with 16 GB, DietPi with kernel 6.18.60:
