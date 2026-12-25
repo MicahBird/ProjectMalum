@@ -87,7 +87,8 @@ def build_tfa(data: bytes, dtc: bytes, stage: Path, jobs: int) -> Path:
     tree = stage / f"arm-trusted-firmware-{TFA_REVISION}"
     (tree / "contrib/dtc").mkdir(parents=True, exist_ok=True)
     subprocess.run(["tar", "-xzf", "-", "--strip-components=1", "-C", str(tree / "contrib/dtc")], input=dtc, check=True)
-    run("patch", "-p1", "--fuzz=0", "--batch", "-i", PLATFORM / "tf-a-console.patch", cwd=tree)
+    for patch in ("tf-a-console.patch", "tf-a-gic.patch"):
+        run("patch", "-p1", "--fuzz=0", "--batch", "-i", PLATFORM / patch, cwd=tree)
     run("make", f"-j{jobs}", "PLAT=rk3588", f"CROSS_COMPILE={CROSS}", "bl31", cwd=tree)
     return tree / "build/rk3588/release/bl31/bl31.elf"
 

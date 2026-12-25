@@ -121,7 +121,7 @@ SPDX-FileCopyrightText = ["Arm Limited and Contributors", "2026 pectin contribut
 SPDX-License-Identifier = "BSD-3-Clause AND MIT"
 
 [[annotations]]
-path = "malum-xlate/rk3588/tf-a-console.patch"
+path = ["malum-xlate/rk3588/tf-a-console.patch", "malum-xlate/rk3588/tf-a-gic.patch"]
 precedence = "override"
 SPDX-FileCopyrightText = ["Rockchip, Inc.", "2026 cam396"]
 SPDX-License-Identifier = "BSD-3-Clause"

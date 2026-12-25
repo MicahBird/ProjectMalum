@@ -31,6 +31,12 @@ The vendor chain runs at 1,500,000 baud. The script sets 115200 in all three pla
 `ddrbin_tool.py`, then reads it back), TF-A (`tf-a-console.patch`; SPL passes BL31 no device tree to take a rate
 from) and U-Boot (`uboot.config`). 921600 can't be divided accurately from UART2's 24 MHz clock.
 
+## Interrupt controller security
+
+`tf-a-gic.patch` sets `GICD_CTLR.DS` before TF-A configures the GIC-600, so there is one security state: the OS can
+use Group 0 interrupts, which arrive as FIQ, as XNU expects. **This removes the secure world's interrupt isolation:**
+non-secure software can reconfigure every interrupt, including TF-A's own. TF-A is built without a secure payload.
+
 ## Install on the SD card
 
 The image goes to sector 64 and ends below sector 18,800 (9.2 MiB). If an OS is on the card, its first partition must
@@ -45,6 +51,16 @@ cp opi5-probe.img /root/
 
 A blank card can be written the same way from a Mac (`of=/dev/rdiskN`; check `diskutil list` first, a wrong number
 erases another disk).
+
+A card that already boots this chain can be updated at U-Boot's prompt, after `dhcp` as in
+[Load over Ethernet](#load-over-ethernet). The count is the file size in 512-byte blocks, rounded up, and must not
+exceed `0x4930`, which would reach sector 18,800:
+
+```text
+tftpboot ${kernel_addr_r} opi5-u-boot-rockchip.bin
+mmc dev 0
+mmc write ${kernel_addr_r} 0x40 <count>
+```
 
 The BootROM tries SPI flash before the SD card. This needs the SPI flash to hold no bootloader. A board that does not
 boot from a bad card starts normally again once the card is rewritten; MASKROM mode with `rkdeveloptool` is the

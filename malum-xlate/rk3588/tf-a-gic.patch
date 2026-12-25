@@ -1,0 +1,25 @@
+diff --git a/plat/rockchip/common/rockchip_gicv3.c b/plat/rockchip/common/rockchip_gicv3.c
+index edae2ef..39682eb 100644
+--- a/plat/rockchip/common/rockchip_gicv3.c
++++ b/plat/rockchip/common/rockchip_gicv3.c
+@@ -12,6 +12,8 @@
+ #include <lib/utils.h>
+ #include <plat/common/platform.h>
+ 
++#include "gicv3_private.h"
++
+ /******************************************************************************
+  * The following functions are defined as weak to allow a platform to override
+  * the way the GICv3 driver is initialised and used.
+@@ -64,6 +66,11 @@ void plat_rockchip_gic_driver_init(void)
+  *****************************************************************************/
+ void plat_rockchip_gic_init(void)
+ {
++	/*
++	 * One security state, so that the OS owns Group 0 and takes it as FIQ. This
++	 * must precede enabling any group, and cannot be undone until reset.
++	 */
++	gicd_set_ctlr(rockchip_gic_data.gicd_base, CTLR_DS_BIT, RWP_TRUE);
+ 	gicv3_distif_init();
+ 	gicv3_rdistif_init(plat_my_core_pos());
+ 	gicv3_cpuif_enable(plat_my_core_pos());
