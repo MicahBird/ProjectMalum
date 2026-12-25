@@ -55,11 +55,11 @@ fallback.
 Connect the adapter to the three-pin debug UART (115200 8N1), power on, press a key to stop U-Boot's countdown, then:
 
 ```text
-load mmc 1:1 ${kernel_addr_r} /root/opi5-probe.img
+load mmc 0:1 ${kernel_addr_r} /root/opi5-probe.img
 booti ${kernel_addr_r} - ${fdtcontroladdr}
 ```
 
-`mmc list` gives the card's number if `1:1` is not found. The probe prints and then waits; power off afterwards.
+`mmc list` gives the card's number if `0:1` is not found. The probe prints and then waits; power off afterwards.
 
 ## Board facts read under Linux
 
