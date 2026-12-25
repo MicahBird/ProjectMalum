@@ -64,7 +64,21 @@ booti ${kernel_addr_r} - ${fdtcontroladdr}
 On an Orange Pi 5 with 16 GB, with this chain on the SD card, DDR init, TF-A and U-Boot printed at 115200 and the
 probe reported EL2, `MIDR_EL1=0x412fd050` (A55), `MPIDR_EL1=0x81000000`, `CNTFRQ_EL0=0x16e3600` (24 MHz),
 `ID_AA64MMFR0=0x101122` (16 KiB granule), `ID_AA64PFR0=0x11112222` (GICv3 registers) and `GICD_CTLR=0x10` (`DS=0`).
-Loading over TFTP hasn't been tried.
+The same image loaded over TFTP from a Mac and ran with the same output.
+
+## Load over Ethernet
+
+This saves rewriting the card for each new image. On a Mac, copy the image to `/private/tftpboot/` and start the
+server with `sudo launchctl load -w /System/Library/LaunchDaemons/tftp.plist` (`unload -w` stops it). At U-Boot's
+prompt:
+
+```text
+setenv autoload no
+dhcp
+setenv serverip <server address>
+tftpboot ${kernel_addr_r} opi5-probe.img
+booti ${kernel_addr_r} - ${fdtcontroladdr}
+```
 
 ## Board facts read under Linux
 
