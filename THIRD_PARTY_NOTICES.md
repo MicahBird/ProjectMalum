@@ -82,7 +82,7 @@ who also suggested keeping NVRAM on the FAT partition. The store itself (`nvram_
 ## NVMe MSI-X interrupt
 
 `malum-kext/nvme_msix.hpp`, the MIP1 wiring in `rp1_msi.hpp` and `rp1_interrupts.hpp`, and the `/arm-io/nvme-msi`
-node in `malum-xlate/malum_pack.py` are ported from
+node in `malum-xlate/board_bcm2712.py` are ported from
 [Pectin b4afe8d](https://github.com/Cosmo/pectin/commit/b4afe8d39e1a793d5db9cbe1bb34adf363bde7c8) by Cosmo, under
 the [MIT license](licenses/pectin.txt). Keeping the queues in write-combined memory (`malum_platform.hpp`,
 `nvme_bcm2712.cpp`) follows

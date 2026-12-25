@@ -60,7 +60,7 @@ class TestDeviceTree(unittest.TestCase):
                     self.assertEqual(tree.get(path, name), struct.pack("<Q", 24000000))
 
     def test_v3d_device_tree(self):
-        from malum_pack import add_v3d_node
+        from board_bcm2712 import add_v3d_node
 
         gic = node([prop("name", b"gic\0"), prop("AAPL,phandle", b"bad")])
         bus = node([prop("name", b"arm-io\0")], [gic])
@@ -79,7 +79,7 @@ class TestDeviceTree(unittest.TestCase):
             add_v3d_node(tree)
 
     def test_bluetooth_uart_device_tree(self):
-        from malum_pack import add_bt_uart_node
+        from board_bcm2712 import add_bt_uart_node
 
         gic = node([prop("name", b"gic\0"), prop("AAPL,phandle", struct.pack("<I", 17))])
         bus = node([prop("name", b"arm-io\0")], [gic])
@@ -95,7 +95,7 @@ class TestDeviceTree(unittest.TestCase):
             add_bt_uart_node(tree)
 
     def test_sd_card_device_tree(self):
-        from malum_pack import add_sd_card_node
+        from board_bcm2712 import add_sd_card_node
 
         gic = node([prop("name", b"gic\0"), prop("AAPL,phandle", struct.pack("<I", 17))])
         bus = node([prop("name", b"arm-io\0")], [gic])
@@ -111,7 +111,7 @@ class TestDeviceTree(unittest.TestCase):
             add_sd_card_node(tree)
 
     def test_nvme_msi_device_tree(self):
-        from malum_pack import add_nvme_msi_node
+        from board_bcm2712 import add_nvme_msi_node
 
         gic = node([prop("name", b"gic\0"), prop("AAPL,phandle", struct.pack("<I", 17))])
         bus = node([prop("name", b"arm-io\0")], [gic])

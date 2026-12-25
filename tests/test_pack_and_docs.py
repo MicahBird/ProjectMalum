@@ -99,7 +99,7 @@ class TestPlatformProfilesAndPacker(unittest.TestCase):
         self.assertIn("mov     x17, x0", src)
 
     def test_packer_defines_rp1_msi_node(self):
-        src = PACK_PATH.read_text(encoding="utf-8")
+        src = PACK_PATH.with_name("board_bcm2712.py").read_text(encoding="utf-8")
         self.assertIn("/device-tree/arm-io/rp1-msi", src)
         self.assertIn("brcm,bcm2712-mip", src)
         self.assertIn("for n in range(160, 167) for x in (n, 0)", src)  # the last one is Ethernet

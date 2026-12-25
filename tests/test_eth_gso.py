@@ -48,9 +48,9 @@ class TestEthGso(unittest.TestCase):
             subprocess.run([exe], check=True)
 
     def test_interrupt_is_described(self):
-        """The driver's MSI line is also its index in the device tree node that malum_pack.py writes."""
+        """The driver's MSI line is also its index in the device tree node that board_bcm2712.py writes."""
         line = int(re.search(r"kMsiLine = (\d+)u", self.source).group(1))
-        pack = (ROOT / "malum-xlate" / "malum_pack.py").read_text()
+        pack = (ROOT / "malum-xlate" / "board_bcm2712.py").read_text()
         first, end = map(int, re.search(r'"<14I", \*\(x for n in range\((\d+), (\d+)\)', pack).groups())
         self.assertEqual(first, 160)
         self.assertLess(first + line, end)
