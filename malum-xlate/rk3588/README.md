@@ -36,7 +36,12 @@ from) and U-Boot (`uboot.config`). 921600 can't be divided accurately from UART2
 The GIC-600 keeps two security states, so the OS owns only non-secure Group 1 interrupts, which arrive as IRQ;
 Group 0, which arrives as FIQ, stays with the secure world. TF-A can't change this here: on the board (`GICD_IIDR`
 `0x0201743b`), a diagnostic BL31 wrote `GICD_CTLR.DS` at EL3 before and after distributor setup, with all groups off,
-and it read back as 0 each time. Don't retry that; XNU's interrupt handling has to adapt instead.
+and it read back as 0 each time. Don't retry that.
+
+The EL1 shim handles it instead. vma2 already takes SGIs and device interrupts as Group 1, so only the virtual timer
+moves: it is served inside AppleARMGICv3's `ICC_IAR1_EL1` read, and from `sleh_irq` before that driver exists.
+This is tested in QEMU (`boot_vma2_qemu.py --two-security-states`, which reports the same `GICD_CTLR` as the board),
+where the kernel reaches mounting its ramdisk on four cores and hangs without it. It has not run on the board.
 
 ## Install on the SD card
 

@@ -24,11 +24,14 @@ class TestEarlyIrq(unittest.TestCase):
             subprocess.run([CC, *CFLAGS, "-I", str(XLATE), str(TESTS / "early_irq_qemu.c"), str(XLATE / "fcma_fp.S"),
                             "-DMALUM_LSE2_TEST", str(XLATE / "lse2_ops.S"),
                             "-o", str(elf)], check=True)
-            res = subprocess.run(
-                [QEMU, "-M", "virt,gic-version=2", "-cpu", "cortex-a76", "-m", "256", "-display", "none", "-serial",
-                 "stdio", "-monitor", "none", "-no-reboot", "-kernel", str(elf)],
-                stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
-        self.assertIn("early_irq: PASS", res.stdout, res.stdout + res.stderr)
+            for version in (2, 3):
+                with self.subTest(gic=version):
+                    res = subprocess.run(
+                        [QEMU, "-M", f"virt,gic-version={version}", "-cpu", "cortex-a76", "-m", "256", "-display",
+                         "none", "-serial", "stdio", "-monitor", "none", "-no-reboot", "-kernel", str(elf)],
+                        stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
+                    self.assertIn("early_irq: PASS", res.stdout, res.stdout + res.stderr)
+                    self.assertEqual("GICv3" in res.stdout, version == 3, res.stdout)
 
 
 if __name__ == "__main__":

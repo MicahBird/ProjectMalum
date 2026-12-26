@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: MIT */
 /* malum_gicv2_sleh_irq_hook (malum-xlate/malum_el1_shim.c) before and after AppleARMGIC registers its handler.
  * Runs at EL1 on qemu-system-aarch64 -M virt with the MMU off. The GIC registers are plain memory, so each case
- * can set what HPPIR and IAR return. tests/test_early_irq.py builds and runs it. */
+ * can set what HPPIR and IAR return. tests/test_early_irq.py builds and runs it, on a GICv2 machine and, with
+ * ICC_IAR1/EOIR1 faked, on a GICv3 machine. */
 #include <stdint.h>
 
 extern uint64_t fake_gicd_va, fake_gicc_va, fake_int_ctrl, fake_abi[];
@@ -11,6 +12,10 @@ void fake_rtclock_intr(void);
 #define VMA2_GICC_VA_PTR (&fake_gicc_va)
 #define VMA2_G_INT_CTRL (&fake_int_ctrl)
 #define VMA2_RTCLOCK_INTR (&fake_rtclock_intr)
+extern uint32_t fake_iar1, fake_eoir1;
+#define GIC3_ACK(v) ((v) = fake_iar1)
+#define GIC3_EOI(v) (fake_eoir1 = (uint32_t)(v))
+#define GIC3_GROUP1_ON() ((void)0)
 #include "malum_el1_shim.c"
 
 #define UART ((volatile uint32_t *)0x09000000UL)
@@ -20,6 +25,7 @@ static uint32_t gicd[0x1000 / 4], gicc[0x1000 / 4];
 static uint64_t passthru[32], thread[64], cpu_data[80];
 static unsigned timer_calls;
 uint64_t fake_gicd_va, fake_gicc_va, fake_int_ctrl, fake_abi[32];
+uint32_t fake_iar1, fake_eoir1;
 
 void fake_rtclock_intr(void) {
     timer_calls++;
@@ -52,13 +58,49 @@ static const struct irq_case cases[] = {
     {"SPI, handler", 100, 1, 1, 1, NONE, NONE, 0},
 };
 
+/* GICv3: through sleh_irq and then, once the driver dispatches, through its acknowledge. */
+static unsigned run_gicv3(void) {
+    unsigned bad = 0;
+    for (unsigned i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+        const struct irq_case *c = &cases[i];
+        for (unsigned r = 0; r < 32; ++r)
+            gicd[0x180 / 4 + r] = 0;
+        fake_iar1 = c->intid;
+        fake_eoir1 = NONE;
+        passthru[PASSTHRU_HANDLER_OFF / 8] = c->handler ? 0x1234 : 0;
+        fake_int_ctrl = c->controller ? (uint64_t)passthru : 0;
+        timer_calls = 0;
+        const int driver = c->controller && c->handler;
+        uint64_t ret = malum_gicv2_sleh_irq_hook();
+        int ok = ret == (driver ? (uint64_t)passthru : 0);
+        if (driver) {
+            const uint64_t got = malum_gicv3_read_iar1();
+            ok &= got == (c->intid == 27u ? 1023u : c->intid);
+            ok &= fake_eoir1 == (c->intid == 27u ? 27u : NONE) && timer_calls == (c->intid == 27u);
+        } else {
+            /* Before the driver there are no PPIs to mask but the timer: only SPIs are disabled. */
+            const uint32_t masked = c->intid >= 32u && c->intid < 1020u ? c->intid : NONE;
+            ok &= fake_eoir1 == (c->intid == 1023u ? NONE : c->intid) && timer_calls == c->timer;
+            for (unsigned r = 0; r < 32; ++r)
+                ok &= gicd[0x180 / 4 + r] == (masked / 32 == r ? 1u << (masked % 32) : 0);
+        }
+        print(ok ? "ok   GICv3 " : "FAIL GICv3 ");
+        print(c->name);
+        print("\n");
+        bad += !ok;
+    }
+    return bad;
+}
+
 void test_main(void) {
     unsigned bad = 0;
     __asm__ volatile("msr tpidr_el1, %0" ::"r"(thread));
     thread[408 / 8] = (uint64_t)cpu_data;
     fake_gicd_va = (uint64_t)gicd;
     fake_gicc_va = (uint64_t)gicc;
-    for (unsigned i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+    const int gicv3 = has_gicv3_sysregs();
+    if (gicv3) bad += run_gicv3();
+    for (unsigned i = 0; !gicv3 && i < sizeof(cases) / sizeof(cases[0]); ++i) {
         const struct irq_case *c = &cases[i];
         for (unsigned r = 0; r < 32; ++r)
             gicd[0x180 / 4 + r] = 0;

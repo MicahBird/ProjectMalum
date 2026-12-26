@@ -1,20 +1,56 @@
 #!/usr/bin/env python3
-"""Build vma2_el2.bin, patch DeviceTree.vma2macosap + boot_args for QEMU virt (-cpu cortex-a76),
-and boot REAL Apple macOS 27.2.1 (26B131) kernelcache.release.vma2 + Restore RAMDisk (rd=md0)!"""
-import os, struct, subprocess, sys
+"""Boot Apple's 26B131 vma2 kernelcache, with Malum's EL1 shim, and its restore ramdisk on QEMU virt.
+
+Inputs, from the repository root:
+    python3 malum-xlate/extract_ipsw.py --ramdisk UniversalMac_27.2.1_26B131_Restore.ipsw
+    python3 malum-xlate/malum_xlate.py
+    python3 malum-xlate/inject_el1_shim.py
+    python3 malum-xlate/boot_vma2_qemu.py --ramdisk-trustcache build/macos27-rootfs/<ramdisk>.dmg.trustcache
+
+--two-security-states gives the guest the GIC that RK3588 does (GICD_CTLR.DS=0, non-secure Group 1 only). QEMU
+then makes the first flash bank secure, and two accesses by Apple's virtual-platform driver, which otherwise land
+there unnoticed, abort. A copy of the kernel with both skipped is booted; the input is left as it is.
+"""
+import argparse, os, struct, subprocess, sys
 from pathlib import Path
 
 if os.environ.get("MALUM_PROBES_DIR"): sys.path.insert(0, os.environ["MALUM_PROBES_DIR"])
 from appledt import DeviceTree
+from extract_ipsw import unwrap_im4p
 from board_bcm2712 import BA_PA, DT_PA, KC_PA, PHYS_BASE, RD_PA, TC_PA, VIRT_BASE  # the packer's layout
 from nvram import NVRAMBootSpec, empty_bank
 
 SRC  = Path(__file__).resolve().parent
 WORK = Path(os.environ.get("MALUM_WORK_DIR", "build/work"))
 DT_IN = Path(os.environ.get("MALUM_DOWNLOADS_DIR", "build/downloads/macos27-27.2.1-26B131")) / "DeviceTree.vma2macosap.bin"
-RD_IMG = WORK / "ramdisk.raw"
-TC_IMG = WORK / "ramdisk.trustcache"
-KC_IMG = WORK / "vma2_arm64.img"
+# (address, original word, replacement) in the AppleVirtualPlatform kext, for --two-security-states only.
+VMA2_VB = 0xfffffe0007004000
+SECURE_FLASH_SKIPS = (
+    (0xfffffe0008aaae80, 0x34000380, 0x1400001c),  # cbz w0 -> b: skip the read at offset 0x6cc
+    (0xfffffe0008aa39ec, None, 0x52800000),        # bl <device start> -> mov w0, #0
+)
+
+ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+ap.add_argument("--kernel", type=Path, default=WORK / "vma2_arm64_e.img")
+ap.add_argument("--ramdisk", type=Path, default=WORK / "ramdisk_gpt.raw")
+ap.add_argument("--ramdisk-trustcache", type=Path, required=True, help="the ramdisk's TrustCache from the IPSW")
+ap.add_argument("--two-security-states", action="store_true")
+ap.add_argument("--serial", type=Path, default=WORK / "qemu_serial.log")
+ap.add_argument("--seconds", type=int, default=180, help="stop QEMU after this long")
+args = ap.parse_args()
+
+KC_IMG, RD_IMG, TC_IMG = args.kernel, args.ramdisk, WORK / "vma2_qemu.trustcache"
+module = args.ramdisk_trustcache.read_bytes()
+TC_IMG.write_bytes(struct.pack("<II", 1, 8) + (unwrap_im4p(module) if module[:1] == b"0" else module))
+if args.two_security_states:
+    kc = bytearray(KC_IMG.read_bytes())
+    for va, orig, new in SECURE_FLASH_SKIPS:
+        word = struct.unpack_from("<I", kc, va - VMA2_VB)[0]
+        if not (word == orig if orig is not None else word >> 26 == 0x25):
+            sys.exit(f"{KC_IMG}: unexpected instruction {word:#010x} at {va:#x}; not the 26B131 kernelcache")
+        struct.pack_into("<I", kc, va - VMA2_VB, new)
+    KC_IMG = WORK / "vma2_qemu_secure.img"
+    KC_IMG.write_bytes(kc)
 
 # 1. Compile & link vma2_el2.bin at 0x40080000
 ld_script = SRC / "malum_el2.ld"
@@ -102,11 +138,11 @@ struct.pack_into("<Q", ba, 0x478, MEM_SIZE)
 # 4. Boot in QEMU virt (-cpu cortex-a76, EL2 virtualization=on, GICv3)
 cmd = [
     "qemu-system-aarch64",
-    "-M", "virt,virtualization=on,gic-version=3",
+    "-M", "virt,virtualization=on,gic-version=3" + (",secure=on" if args.two_security_states else ""),
     "-cpu", "cortex-a76",
     "-smp", "4",
     "-m", "4G",
-    "-nographic",
+    "-display", "none", "-monitor", "none", "-serial", f"file:{args.serial}",
     "-kernel", str(WORK / "vma2_el2.bin"),
     "-device", f"loader,file={KC_IMG},addr={KC_PA:#x},force-raw=on",
     "-device", f"loader,file={WORK / 'vma2_qemu.dt'},addr={DT_PA:#x},force-raw=on",
@@ -114,13 +150,8 @@ cmd = [
     "-device", f"loader,file={TC_IMG},addr={TC_PA:#x},force-raw=on",
     "-device", f"loader,file={RD_IMG},addr={RD_PA:#x},force-raw=on",
 ]
-print("[QEMU] Booting macOS 27.2.1 (26B131) + Restore RAMDisk (rd=md0) on Cortex-A76...", flush=True)
+print(f"[QEMU] Booting; serial output goes to {args.serial}", flush=True)
 try:
-    r = subprocess.run(cmd, timeout=30, capture_output=True, text=True)
-    print(r.stdout)
-    if r.stderr: print("STDERR:", r.stderr)
-except subprocess.TimeoutExpired as e:
-    out = e.stdout.decode("utf-8", errors="replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
-    err = e.stderr.decode("utf-8", errors="replace") if isinstance(e.stderr, bytes) else (e.stderr or "")
-    print(out)
-    if err: print("STDERR:", err)
+    sys.exit(subprocess.run(cmd, timeout=args.seconds).returncode)
+except subprocess.TimeoutExpired:
+    print(f"[QEMU] Stopped after {args.seconds} s")

@@ -51,6 +51,7 @@ PE_VA, PE_ORIG = 0xFFFFFE000A7F7B24, 0xD53800A8  # pe_fiq_init: mrs x8, mpidr_el
 IAR_VA, IAR_ORIG = 0xFFFFFE000A0A81B0, 0xD538C814  # sleh_fiq: mrs x20, icc_iar0_el1
 EOIR_VA, EOIR_ORIG = 0xFFFFFE000A0A81D0, 0xD518C834  # sleh_fiq: msr icc_eoir0_el1, x20
 IRQ_VA, IRQ_ORIG = 0xFFFFFE000A0A7E38, 0xD0005EA8  # sleh_irq
+IAR1_VA, IAR1_ORIG = 0xFFFFFE0007FB0004, 0xD538CC00  # AppleARMGICv3: mrs x0, icc_iar1_el1
 INIT_DIST_VA = 0xFFFFFE0007FB06CC  # AppleARMGICv2::initSharedInterface + 4
 INIT_CPU_VA = 0xFFFFFE0007FB0730  # AppleARMGICv2::initBankedInterface + 4
 
@@ -232,7 +233,7 @@ def hook_block(syms: dict[str, int]) -> list[int]:
 
 
 def install(kc: bytearray, shim: bytes, syms: dict[str, int]) -> None:
-    """Write shim, trampolines and the seven redirections. Callers verify site state first."""
+    """Write shim, trampolines and the eight redirections. Callers verify site state first."""
     kc[off(SHIM_VA):off(SHIM_VA) + len(shim)] = shim
     tramp = (SHIM_VA + len(shim) + 63) & ~63
     pe_t, iar_t, eoir_t, irq_t = (tramp + i * TRAMP_STRIDE for i in range(TRAMP_COUNT))
@@ -273,6 +274,7 @@ def install(kc: bytearray, shim: bytes, syms: dict[str, int]) -> None:
     wr32(kc, IAR_VA, enc_bl(IAR_VA, iar_t))
     wr32(kc, EOIR_VA, enc_bl(EOIR_VA, eoir_t))
     wr32(kc, IRQ_VA, enc_b(IRQ_VA, irq_t))
+    wr32(kc, IAR1_VA, enc_b(IAR1_VA, syms["malum_gicv3_read_iar1"]))
     wr32(kc, INIT_DIST_VA, enc_b(INIT_DIST_VA, syms["malum_gicv2_init_dist"]))
     wr32(kc, INIT_CPU_VA, enc_b(INIT_CPU_VA, syms["malum_gicv2_init_cpu"]))
     for i, insn in enumerate(hook_block(syms)):
@@ -280,7 +282,8 @@ def install(kc: bytearray, shim: bytes, syms: dict[str, int]) -> None:
 
 
 def check_fresh(kc: bytearray) -> None:
-    for va, exp in ((PE_VA, PE_ORIG), (IAR_VA, IAR_ORIG), (EOIR_VA, EOIR_ORIG), (IRQ_VA, IRQ_ORIG)):
+    for va, exp in ((PE_VA, PE_ORIG), (IAR_VA, IAR_ORIG), (EOIR_VA, EOIR_ORIG), (IRQ_VA, IRQ_ORIG),
+                    (IAR1_VA, IAR1_ORIG)):
         got = rd32(kc, va)
         if got != exp:
             raise RuntimeError(f"unexpected original instruction at {va:#x}: {got:#010x} != {exp:#010x}")
@@ -293,6 +296,9 @@ def check_injected(kc: bytearray) -> int:
         tgt = branch_target(va, rd32(kc, va))
         if tgt is None or not lo <= tgt < hi:
             raise RuntimeError(f"site {va:#x} does not branch into the shim region; refusing --reinject")
+    iar1 = rd32(kc, IAR1_VA)
+    if iar1 != IAR1_ORIG and not lo <= (branch_target(IAR1_VA, iar1) or 0) < hi:  # original: an older shim
+        raise RuntimeError(f"site {IAR1_VA:#x} is neither stock nor a shim branch; refusing --reinject")
     old_hook = [rd32(kc, HOOK_VA + i * 4) for i in range(HOOK_SLOTS)]
     if old_hook[0:2] != [0xAA1303E0, 0x2A1403E1]:
         raise RuntimeError("sleh_synchronous hook block is not a shim hook; refusing --reinject")

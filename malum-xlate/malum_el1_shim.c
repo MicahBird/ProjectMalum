@@ -640,11 +640,71 @@ static inline int has_gicv3_sysregs(void) {
     return (((pfr0 >> 24) & 0xfULL) != 0ULL);
 }
 
+/* A GIC with two security states, as on RK3588, gives the OS only Group 1, so the timer that XNU expects as
+ * FIQ (sleh_fiq) arrives as IRQ, like the SGIs and SPIs that vma2 already takes that way. With one security
+ * state the timer stays on FIQ and none of this sees intid 27. */
+#ifndef GIC3_ACK /* tests/early_irq_qemu.c has its own */
+#define GIC3_ACK(v) __asm__ volatile("mrs %0, S3_0_C12_C12_0\ndsb sy" : "=r"(v)) /* ICC_IAR1_EL1 */
+#define GIC3_EOI(v) __asm__ volatile("msr S3_0_C12_C12_1, %0\nisb" ::"r"(v))     /* ICC_EOIR1_EL1 */
+#define GIC3_GROUP1_ON()                                                                                     \
+    __asm__ volatile("msr S3_0_C12_C12_5, %0\nisb\nmsr S3_0_C12_C12_7, %1\nisb" ::"r"(7ULL), "r"(1ULL))
+#endif
+#define VTIMER_INTID 27u
+
+/* What sleh_fiq does for the virtual timer, for a timer that came in as IRQ. */
+__attribute__((section(".text.gicv2"))) static void malum_timer_irq(uint64_t iar) {
+    uint64_t tpidr = 0;
+    __asm__ volatile("mrs %0, tpidr_el1" : "=r"(tpidr));
+    uint64_t cpu_data = *(volatile uint64_t *)(tpidr + 408);
+    if (cpu_data) {
+        *(volatile uint32_t *)(cpu_data + 112) = 0xffffffffu;
+    }
+    if (cpu_data && *(volatile uint64_t *)(cpu_data + 560) == 0ULL) {
+        uint64_t mp = 0;
+        __asm__ volatile("mrs %0, mpidr_el1" : "=r"(mp));
+        hvc_crumb(0x6300ULL, mp, iar);
+    }
+    ((void (*)(void))VMA2_RTCLOCK_INTR)();
+}
+
+/* Replaces AppleARMGICv3's read of ICC_IAR1_EL1 (0xfffffe0007fb0004). The timer is served here, inside the
+ * driver's own acknowledge, so no other read can take it first, and the driver is told it was spurious. */
+__attribute__((section(".text.gicv2"))) uint64_t malum_gicv3_read_iar1(void) {
+    uint64_t iar = 0;
+    GIC3_ACK(iar);
+    if ((iar & 0xffffffu) != VTIMER_INTID) return iar;
+    malum_timer_irq(iar);
+    GIC3_EOI(iar);
+    return 0x3ffULL;
+}
+
+/* sleh_irq before AppleARMGICv3 has registered: nothing but the timer can be serviced yet. */
+__attribute__((section(".text.gicv2"))) static void malum_gicv3_early_irq(void) {
+    uint64_t iar = 0;
+    GIC3_ACK(iar);
+    const uint32_t intid = (uint32_t)iar & 0xffffffu;
+    if (intid >= 1020u && intid < 1024u) return; /* special and spurious IDs: never EOI them */
+    if (intid == VTIMER_INTID) {
+        malum_timer_irq(iar);
+    } else if (intid >= 32u && intid < 1020u) {
+        /* A device line the firmware left enabled would come straight back. */
+        volatile uint32_t *gicd = (volatile uint32_t *)(*(volatile uint64_t *)VMA2_GICD_VA_PTR);
+        if (gicd) gicd[(0x180u / 4u) + (intid / 32u)] = 1u << (intid % 32u); /* GICD_ICENABLER */
+    }
+    GIC3_EOI(iar);
+}
+
 /* Called at 0xfffffe000a7f7b24 in pe_fiq_init.
  * Returns 1 if GICv2 handled (caller jumps straight to epilogue 0xfffffe000a7f7c88),
  * returns 0 if GICv3 (caller continues stock GICR/ICC setup). */
 __attribute__((section(".text.gicv2"))) int malum_gicv2_pe_fiq_init(void) {
-    if (has_gicv3_sysregs()) return 0;
+    if (has_gicv3_sysregs()) {
+        /* Stock code enables only Group 0, too late or never for a Group 1 timer. */
+        volatile uint32_t *dist = (volatile uint32_t *)(*(volatile uint64_t *)VMA2_GICD_VA_PTR);
+        if (dist) dist[0] |= 2u; /* GICD_CTLR.EnableGrp1A, non-secure view */
+        GIC3_GROUP1_ON();
+        return 0;
+    }
     volatile uint32_t *gicd = (volatile uint32_t *)(*(volatile uint64_t *)VMA2_GICD_VA_PTR);
     volatile uint32_t *gicc = (volatile uint32_t *)(*(volatile uint64_t *)VMA2_GICC_VA_PTR);
     if (!gicd || !gicc) return 1;
@@ -742,7 +802,9 @@ __attribute__((section(".text.gicv2"))) void malum_gicv2_init_cpu(uint8_t *self)
 __attribute__((section(".text.gicv2"))) uint64_t malum_gicv2_sleh_irq_hook(void) {
     uint64_t ic = *(volatile uint64_t *)VMA2_G_INT_CTRL;
     if (has_gicv3_sysregs()) {
-        return ic;
+        if (ic != 0ULL && *(volatile uint64_t *)(ic + PASSTHRU_HANDLER_OFF) != 0ULL) return ic;
+        malum_gicv3_early_irq();
+        return 0ULL;
     }
     const uint64_t published = ic != 0ULL;
     if (published && *(volatile uint64_t *)(ic + PASSTHRU_HANDLER_OFF) == 0ULL) ic = 0ULL;
@@ -772,18 +834,7 @@ __attribute__((section(".text.gicv2"))) uint64_t malum_gicv2_sleh_irq_hook(void)
         uint32_t iar = gicc[0x00c / 4]; /* GICC_IAR */
         uint32_t intid = iar & 0x3ffu;
         if (intid == 27u) {
-            uint64_t tpidr = 0;
-            __asm__ volatile("mrs %0, tpidr_el1" : "=r"(tpidr));
-            uint64_t cpu_data = *(volatile uint64_t *)(tpidr + 408);
-            if (cpu_data) {
-                *(volatile uint32_t *)(cpu_data + 112) = 0xffffffffu;
-            }
-            if (cpu_data && *(volatile uint64_t *)(cpu_data + 560) == 0ULL) {
-                uint64_t mp = 0;
-                __asm__ volatile("mrs %0, mpidr_el1" : "=r"(mp));
-                hvc_crumb(0x6300ULL, mp, iar);
-            }
-            ((void (*)(void))VMA2_RTCLOCK_INTR)();
+            malum_timer_irq(iar);
         }
         if (intid < 1020u) {       /* 1020..1023 are special/spurious IDs: never EOI them */
             gicc[0x010 / 4] = iar; /* GICC_EOIR */
