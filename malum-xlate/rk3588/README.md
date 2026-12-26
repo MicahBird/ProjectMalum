@@ -226,6 +226,16 @@ after the test-only flash patches in `boot_vma2_qemu.py`). With the ramdisk and 
 as far as enabling USB. QEMU's own device tree sits at `0x40000000`, so it can't load the flat file
 whole; load the parts at their addresses.
 
+## USB
+
+Experimental, and not yet run on a board. Malum's own xHCI driver (`malum-kext/xhci_rp1.cpp`, as on the Pi 5) drives
+one DWC3 controller: the USB 2.0 port beside the Ethernet jack, which shares it with the Type-C port. Low-speed devices
+in the blue port go to EHCI/OHCI, which nothing here drives. `xhci_board_rk3588.cpp` has the board's part. USB disks are
+published after the root volume is found.
+
+Apple's USB stack (`--apple-usb`) can't drive this controller: it has one interrupter, and Apple's driver gave up
+on a board, asking for three.
+
 ## Board facts read under Linux
 
 From an Orange Pi 5 with 16 GB, DietPi with kernel 6.18.60:

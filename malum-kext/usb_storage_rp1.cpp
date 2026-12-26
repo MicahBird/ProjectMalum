@@ -9,13 +9,13 @@
 
 #include "usb_storage_rp1.hpp"
 #include "block_io.hpp"
-#include "boot_device.hpp"
 #include "malum_platform.hpp"
 #include "partition_map.hpp"
 #include "storage_media.hpp"
 #include "storage_props.hpp"
 #include "usb_bulk_storage.hpp"
 #include "vma2_kpi.hpp"
+#include "xhci_board.hpp"
 
 namespace malum::usb_stor {
 
@@ -229,7 +229,7 @@ storage::gpt::Partitions partitions_locked(UsbDiskCtx &disk) noexcept {
         [&](uint64_t lba, uint32_t blocks) -> const uint8_t * {
             return rw_chunk_locked(disk, false, lba, blocks) ? disk.bounce : nullptr;
         },
-        bootdev::entry_is_recorded_root);
+        xhci::board::is_recorded_root);
 }
 
 /* IOBlockStorageDevice virtual methods */
@@ -416,8 +416,7 @@ bool inspect_locked(UsbDiskCtx &slot, bool &deferred) noexcept {
 
     if (!__atomic_load_n(&g_root_resolved, __ATOMIC_SEQ_CST)) {
         const auto parts = partitions_locked(slot);
-        slot.builtin =
-            bootdev::publish_before_root(bootdev::Transport::Usb, parts.hasApfs, parts.hasRoot, slot.product);
+        slot.builtin = xhci::board::publish_before_root(parts.hasApfs, parts.hasRoot, slot.product);
         deferred = !slot.builtin;
     }
     return true;

@@ -1,5 +1,8 @@
 /* Clean-room RP1 Synopsys DWC3 / USB 3.0 xHCI Host Controller & Native IOHIDDevice
- * USB Keyboard/Mouse Driver for Project Malum (macOS 27.2.1 on Raspberry Pi 5).
+ * USB Keyboard/Mouse Driver for Project Malum (macOS 27.2.1).
+ *
+ * The Orange Pi 5 uses this driver too, on one controller; xhci_board*.cpp has what differs. The list below is
+ * the Pi 5's.
  *
  * Architecture:
  *   - Probes & initializes BOTH RP1 Synopsys DWC3 xHCI 1.1 host controllers:
@@ -15,8 +18,6 @@
 
 #include "xhci_rp1.hpp"
 #include "device_memory.hpp"
-#include "eth_rp1_macb.hpp"
-#include "dwc3_quirks.hpp"
 #include "malum_platform.hpp"
 #include "quiesce_policy.hpp"
 #include "usb_protocol.hpp"
@@ -24,13 +25,13 @@
 #include "usb_config.hpp"
 #include "hid_report_fixup.hpp"
 #include "vma2_kpi.hpp"
+#include "xhci_board.hpp"
 
 namespace malum::xhci {
 
 namespace {
 
-inline constexpr uint64_t kRp1DmaHiMask = 0x1000000000ULL; /* RC_BAR4 64 GiB @ 0x10_0000_0000 */
-inline constexpr uint32_t kNumControllers = 2u;
+using board::kNumControllers;
 inline constexpr uint32_t kMaxSlotsPerHc = 16u;
 inline constexpr uint32_t kMaxPortResetTries = 5u; /* per connect, one per ~250 ms hot-plug scan */
 inline constexpr uint32_t kHubSilentLimit = 3u;    /* each unanswered request blocks the bus for 300 ms */
@@ -40,9 +41,6 @@ inline constexpr uint32_t kHidInstanceSz = 0x400u;
 inline constexpr uint32_t kHidStateOff = 0x380u;
 
 /* Synopsys DWC3 global registers (relative to controller base) */
-inline constexpr uint32_t kDwc3Gsbuscfg0 = 0xC100u;
-inline constexpr uint32_t kDwc3Gsbuscfg1 = 0xC104u;
-inline constexpr uint32_t kDwc3Gctl = 0xC110u;
 inline constexpr uint32_t kDwc3Gsnpsid = 0xC120u;
 
 /* xHCI Capability registers */
@@ -243,8 +241,8 @@ struct UsbDriverState {
 
 UsbDriverState *g_usb = nullptr;
 
-inline uint64_t to_rp1_dma(uint64_t host_pa) noexcept {
-    return host_pa | kRp1DmaHiMask;
+inline uint64_t to_dma(uint64_t host_pa) noexcept {
+    return host_pa | board::kDmaHiMask;
 }
 
 /* Pages handed back by free_dma_page. They stay allocated and mapped: the uncached alias comes from ml_io_map,
@@ -602,7 +600,7 @@ bool poll_event(XhciController &hc, Trb &out_evt) noexcept {
         hc.evt_deq = 0u;
         hc.evt_ccs ^= 1u;
     }
-    const uint64_t erdp = to_rp1_dma(hc.evt_ring.pa + static_cast<uint64_t>(hc.evt_deq) * sizeof(Trb));
+    const uint64_t erdp = to_dma(hc.evt_ring.pa + static_cast<uint64_t>(hc.evt_deq) * sizeof(Trb));
     ir_wr32(hc, kIrErdpLo, static_cast<uint32_t>(erdp & 0xFFFFFFFFULL) | (1u << 3) /* EHB */);
     ir_wr32(hc, kIrErdpHi, static_cast<uint32_t>(erdp >> 32));
     return true;
@@ -713,14 +711,14 @@ bool readd_hid_ep_locked(XhciController &hc, HidDeviceCtx &h) noexcept {
     c_slot[0] = (entries << 27) | (static_cast<uint32_t>(h.speed) << 20) | (h.route_str & 0xFFFFFu);
     c_slot[1] = static_cast<uint32_t>(h.root_port) << 16;
     c_slot[2] = h.tt_word;
-    const uint64_t tr_dma = to_rp1_dma(h.ep_ring.pa);
+    const uint64_t tr_dma = to_dma(h.ep_ring.pa);
     c_ep[0] = static_cast<uint32_t>(h.xhci_ival) << 16;
     c_ep[1] = (3u << 1) | (7u << 3) /* Interrupt IN */ | (static_cast<uint32_t>(h.ep_mps) << 16);
     c_ep[2] = static_cast<uint32_t>(tr_dma & 0xFFFFFFFFULL) | 1u;
     c_ep[3] = static_cast<uint32_t>(tr_dma >> 32);
     c_ep[4] = static_cast<uint32_t>(h.ep_mps) | (static_cast<uint32_t>(h.ep_mps) << 16);
     __asm__ volatile("dsb st" ::: "memory");
-    const uint64_t in_dma = to_rp1_dma(hc.in_ctx.pa);
+    const uint64_t in_dma = to_dma(hc.in_ctx.pa);
     Trb comp{};
     const bool ok =
         submit_cmd(hc, static_cast<uint32_t>(in_dma & 0xFFFFFFFFULL), static_cast<uint32_t>(in_dma >> 32), 0u,
@@ -829,7 +827,7 @@ bool submit_cmd(XhciController &hc, uint32_t p0, uint32_t p1, uint32_t status, u
                 Trb &out_comp) noexcept {
     auto *ring = reinterpret_cast<Trb *>(hc.cmd_ring.nc_va);
     const auto cmd = static_cast<uint32_t>(
-        ring_push(ring, to_rp1_dma(hc.cmd_ring.pa), hc.cmd_enq, hc.cmd_pcs, p0, p1, status, ctrl));
+        ring_push(ring, to_dma(hc.cmd_ring.pa), hc.cmd_enq, hc.cmd_pcs, p0, p1, status, ctrl));
     ring_db(hc, 0u, 0u);
     /* An earlier command that timed out can still complete now. The event names the command it is for: do not
      * take another one's result (or slot number) for ours. The ring is one page: the low word is enough. */
@@ -850,7 +848,7 @@ void reset_halted_ep_locked(XhciController &hc, uint8_t slot_id, uint8_t dci, ui
     const uint32_t ep_slot = (static_cast<uint32_t>(dci) << 16) | (static_cast<uint32_t>(slot_id) << 24);
     Trb comp{};
     (void)submit_cmd(hc, 0u, 0u, 0u, (usb::kTrbResetEp << 10) | ep_slot, comp);
-    const uint64_t deq = (to_rp1_dma(ring_pa) + static_cast<uint64_t>(enq) * 16u) | (pcs ? 1ULL : 0ULL);
+    const uint64_t deq = (to_dma(ring_pa) + static_cast<uint64_t>(enq) * 16u) | (pcs ? 1ULL : 0ULL);
     (void)submit_cmd(hc, static_cast<uint32_t>(deq & 0xFFFFFFFFULL), static_cast<uint32_t>(deq >> 32), 0u,
                      (usb::kTrbSetTrDeq << 10) | ep_slot, comp);
 }
@@ -860,7 +858,7 @@ uint32_t g_last_ctrl_cc = 0u;
 bool usb_control_xfer(XhciController &hc, uint8_t slot_id, uint8_t bmReq, uint8_t bReq, uint16_t wVal,
                       uint16_t wIdx, uint16_t wLen, uint8_t *out_data, uint32_t *out_got) noexcept {
     auto *ring = reinterpret_cast<Trb *>(hc.ep0_ring[slot_id].nc_va);
-    const uint64_t ring_dma = to_rp1_dma(hc.ep0_ring[slot_id].pa);
+    const uint64_t ring_dma = to_dma(hc.ep0_ring[slot_id].pa);
     const uint32_t setup_lo = static_cast<uint32_t>(bmReq) | (static_cast<uint32_t>(bReq) << 8) |
                               (static_cast<uint32_t>(wVal) << 16);
     const uint32_t setup_hi = static_cast<uint32_t>(wIdx) | (static_cast<uint32_t>(wLen) << 16);
@@ -871,7 +869,7 @@ bool usb_control_xfer(XhciController &hc, uint8_t slot_id, uint8_t bmReq, uint8_
               (kTrbSetup << 10) | (1u << 6) /* IDT */ | (trt << 16));
 
     if (wLen > 0u) {
-        const uint64_t buf_dma = to_rp1_dma(hc.ctrl_buf.pa);
+        const uint64_t buf_dma = to_dma(hc.ctrl_buf.pa);
         if (!dir_in && out_data) {
             mem_copy(hc.ctrl_buf.nc_va, out_data, wLen);
             __asm__ volatile("dsb st" ::: "memory");
@@ -921,10 +919,10 @@ bool usb_control_xfer(XhciController &hc, uint8_t slot_id, uint8_t bmReq, uint8_
 
 void arm_hid_intr_in(XhciController &hc, HidDeviceCtx &h) noexcept {
     auto *ring = reinterpret_cast<Trb *>(h.ep_ring.nc_va);
-    const uint64_t buf_dma = to_rp1_dma(h.report_buf.pa);
+    const uint64_t buf_dma = to_dma(h.report_buf.pa);
     const uint32_t xfer_len = (h.ep_mps >= 4u && h.ep_mps <= 64u) ? h.ep_mps : 8u;
-    ring_push(ring, to_rp1_dma(h.ep_ring.pa), h.tr_enq, h.tr_pcs,
-              static_cast<uint32_t>(buf_dma & 0xFFFFFFFFULL), static_cast<uint32_t>(buf_dma >> 32), xfer_len,
+    ring_push(ring, to_dma(h.ep_ring.pa), h.tr_enq, h.tr_pcs, static_cast<uint32_t>(buf_dma & 0xFFFFFFFFULL),
+              static_cast<uint32_t>(buf_dma >> 32), xfer_len,
               (kTrbNormal << 10) | (1u << 5) /* IOC */ | (1u << 2) /* ISP */);
     ring_db(hc, h.slot_id, h.ep_dci);
 }
@@ -944,7 +942,7 @@ bool resync_bulk_ep_locked(XhciController &hc, BulkTransportCtx &b, bool dir_in)
     Trb comp{};
     (void)submit_cmd(hc, 0u, 0u, 0u, (usb::kTrbStopEp << 10) | ep_slot, comp);
     const bool was_halted = submit_cmd(hc, 0u, 0u, 0u, (usb::kTrbResetEp << 10) | ep_slot, comp);
-    const uint64_t deq = (to_rp1_dma(ring_pg.pa) + static_cast<uint64_t>(enq) * 16u) | (pcs ? 1ULL : 0ULL);
+    const uint64_t deq = (to_dma(ring_pg.pa) + static_cast<uint64_t>(enq) * 16u) | (pcs ? 1ULL : 0ULL);
     (void)submit_cmd(hc, static_cast<uint32_t>(deq & 0xFFFFFFFFULL), static_cast<uint32_t>(deq >> 32), 0u,
                      (usb::kTrbSetTrDeq << 10) | ep_slot, comp);
     return was_halted;
@@ -1002,8 +1000,8 @@ bool xhci_bulk_xfer(const usb_stor::BulkDeviceConfig &port, bool dir_in, void *b
     uint32_t trb_len[kMaxTdTrbs]{};
     uint32_t trb_cnt = 0u;
     auto *ring = reinterpret_cast<Trb *>(ring_pg.nc_va);
-    const uint64_t ring_dma = to_rp1_dma(ring_pg.pa);
-    const uint64_t base_dma = to_rp1_dma(b->xfer_buf.pa);
+    const uint64_t ring_dma = to_dma(ring_pg.pa);
+    const uint64_t base_dma = to_dma(b->xfer_buf.pa);
 
     if (len == 0u) {
         trb_dma[0] = ring_push(ring, ring_dma, enq, pcs, static_cast<uint32_t>(base_dma & 0xFFFFFFFFULL),
@@ -1164,7 +1162,7 @@ void configure_and_scan_hub_locked(XhciController &hc, uint8_t hub_slot, uint32_
     slot[2] = (speed == 3u) ? ((static_cast<uint32_t>(hd[3] >> 5) & 0x3u) << 16) : 0u; /* TT Think Time */
     __asm__ volatile("dsb st" ::: "memory");
     Trb comp{};
-    const uint64_t in_dma = to_rp1_dma(hc.in_ctx.pa);
+    const uint64_t in_dma = to_dma(hc.in_ctx.pa);
     if (!submit_cmd(hc, static_cast<uint32_t>(in_dma & 0xFFFFFFFFULL), static_cast<uint32_t>(in_dma >> 32),
                     0u, (kTrbConfigEp << 10) | (static_cast<uint32_t>(hub_slot) << 24), comp)) {
         klog("[MALUM-USB] Hub xHCI%u slot=%u: CONFIGURE_ENDPOINT failed cc=%u\n", hc.idx, hub_slot,
@@ -1391,7 +1389,7 @@ void enumerate_device_locked(XhciController &hc, uint32_t port_idx, uint32_t spe
 
     /* Program DCBAA[slot_id] */
     auto *dcbaa = reinterpret_cast<volatile uint64_t *>(hc.dcbaa.nc_va);
-    dcbaa[slot_id] = to_rp1_dma(hc.dev_ctx[slot_id].pa);
+    dcbaa[slot_id] = to_dma(hc.dev_ctx[slot_id].pa);
     __asm__ volatile("dsb st" ::: "memory");
 
     /* 2. Build Input Context & Address Device */
@@ -1404,14 +1402,14 @@ void enumerate_device_locked(XhciController &hc, uint32_t port_idx, uint32_t spe
     slot[0] = (1u << 27) /* Context Entries=1 */ | (speed << 20) | (route_str & 0xFFFFFu);
     slot[1] = ((port_idx + 1u) << 16); /* Root Hub Port Number */
     slot[2] = tt_word; /* USB 2.0 HS hub Transaction Translator for an LS/FS device behind a hub */
-    const uint64_t ep0_dma = to_rp1_dma(hc.ep0_ring[slot_id].pa);
+    const uint64_t ep0_dma = to_dma(hc.ep0_ring[slot_id].pa);
     ep0[1] = (3u << 1) /* CErr=3 */ | (4u << 3) /* Control EP */ | (ep0_mps << 16);
     ep0[2] = static_cast<uint32_t>(ep0_dma & 0xFFFFFFFFULL) | 1u /* DCS */;
     ep0[3] = static_cast<uint32_t>(ep0_dma >> 32);
     ep0[4] = 8u; /* Average TRB length */
     __asm__ volatile("dsb st" ::: "memory");
 
-    const uint64_t in_dma = to_rp1_dma(hc.in_ctx.pa);
+    const uint64_t in_dma = to_dma(hc.in_ctx.pa);
     if (!submit_cmd(hc, static_cast<uint32_t>(in_dma & 0xFFFFFFFFULL), static_cast<uint32_t>(in_dma >> 32),
                     0u, (kTrbAddrDev << 10) | (static_cast<uint32_t>(slot_id) << 24), comp)) {
         klog("[MALUM-USB] xHCI%u port %u speed=%u: Address Device failed cc=%u\n", hc.idx, port_idx + 1u,
@@ -1568,7 +1566,7 @@ void enumerate_device_locked(XhciController &hc, uint32_t port_idx, uint32_t spe
                             while (xhci_ival < 10u && (2u << xhci_ival) <= frames)
                                 ++xhci_ival;
                         }
-                        const uint64_t tr_dma = to_rp1_dma(h->ep_ring.pa);
+                        const uint64_t tr_dma = to_dma(h->ep_ring.pa);
                         c_ep[0] = (xhci_ival << 16);
                         c_ep[1] = (3u << 1) | (7u << 3) /* Interrupt IN */ |
                                   (static_cast<uint32_t>(h->ep_mps) << 16);
@@ -1642,8 +1640,8 @@ void enumerate_device_locked(XhciController &hc, uint32_t port_idx, uint32_t spe
             c_slot[0] = (static_cast<uint32_t>(max_dci) << 27) | (speed << 20) | (route_str & 0xFFFFFu);
             c_slot[1] = ((port_idx + 1u) << 16);
             c_slot[2] = tt_word;
-            const uint64_t in_r = to_rp1_dma(b->in_ring.pa);
-            const uint64_t out_r = to_rp1_dma(b->out_ring.pa);
+            const uint64_t in_r = to_dma(b->in_ring.pa);
+            const uint64_t out_r = to_dma(b->out_ring.pa);
             c_in[1] = (3u << 1) | (6u << 3) | (static_cast<uint32_t>(msc_in.burst) << 8) |
                       (static_cast<uint32_t>(msc_in.mps) << 16);
             c_in[2] = static_cast<uint32_t>(in_r & 0xFFFFFFFFULL) | 1u;
@@ -1781,22 +1779,8 @@ bool init_controller(XhciController &hc, uint8_t idx, uint64_t phys) noexcept {
         return false;
     }
 
-    /* Configure Synopsys DWC3 global registers (rp1.dtsi: host mode + axi-pipe-limit=8).
-     * malum_usb_quirks=0 restores the earlier values exactly (pipe field 8, no quirk bits). */
-    uint32_t quirks_arg = 1u;
-    kpi_PE_parse_boot_argn("malum_usb_quirks", &quirks_arg, sizeof(quirks_arg));
-    const bool quirks = quirks_arg != 0u;
     const uint32_t snpsid = hc.mmio.rd32(kDwc3Gsnpsid);
-    if ((snpsid >> 16) == 0x5533u || (snpsid >> 16) == 0x3331u) {
-        uint32_t gctl = hc.mmio.rd32(kDwc3Gctl);
-        gctl = (gctl & ~(3u << 12)) | (1u << 12); /* PRTCAPDIR = Host */
-        hc.mmio.wr32(kDwc3Gctl, gctl);
-        hc.mmio.wr32(kDwc3Gsbuscfg0, (hc.mmio.rd32(kDwc3Gsbuscfg0) & ~0xFFu) | 0x0Eu);
-        /* The field holds the limit minus one: the DT's limit of 8 is written as 7. */
-        const uint32_t bus1 = hc.mmio.rd32(kDwc3Gsbuscfg1);
-        hc.mmio.wr32(kDwc3Gsbuscfg1, quirks ? dwc3::gsbuscfg1_with_pipe_limit(bus1, dwc3::kAxiPipeLimit)
-                                            : ((bus1 & ~0xF00u) | (dwc3::kLegacyPipeField << 8)));
-    }
+    board::before_reset(hc.mmio, snpsid);
 
     const uint32_t hcs1 = hc.mmio.rd32(kCapHcsParams1);
     const uint32_t hcs2 = hc.mmio.rd32(kCapHcsParams2);
@@ -1820,24 +1804,7 @@ bool init_controller(XhciController &hc, uint8_t idx, uint64_t phys) noexcept {
         udelay(1000u);
     }
 
-    /* Pi 5 DT quirk bits (dwc3_quirks.hpp), applied after HCRST and before Run/Stop so they hold
-     * whether or not the reset touches the global block. DWC_usb3 only: the GTXTHRCFG layout
-     * differs on DWC_usb31/32. The log shows the read-back so a missing bit is visible. */
-    if (quirks && dwc3::is_dwc_usb3(snpsid)) {
-        const uint32_t bus1_was = hc.mmio.rd32(dwc3::kGsbuscfg1);
-        hc.mmio.wr32(dwc3::kGsbuscfg1, dwc3::gsbuscfg1_with_pipe_limit(bus1_was, dwc3::kAxiPipeLimit));
-        hc.mmio.wr32(dwc3::kGtxthrcfg, dwc3::gtxthrcfg_host(hc.mmio.rd32(dwc3::kGtxthrcfg)));
-        hc.mmio.wr32(dwc3::kGusb3pipectl0, dwc3::pipectl_with_quirks(hc.mmio.rd32(dwc3::kGusb3pipectl0)));
-        if (dwc3::has_guctl1(snpsid))
-            hc.mmio.wr32(dwc3::kGuctl1, dwc3::guctl1_with_quirks(hc.mmio.rd32(dwc3::kGuctl1)));
-        klog("[MALUM-USB] xHCI%u DWC3 quirks: GSBUSCFG1 0x%08x->0x%08x GTXTHRCFG=0x%08x GUCTL1=0x%08x "
-             "GUSB3PIPECTL0=0x%08x\n",
-             idx, bus1_was, hc.mmio.rd32(dwc3::kGsbuscfg1), hc.mmio.rd32(dwc3::kGtxthrcfg),
-             hc.mmio.rd32(dwc3::kGuctl1), hc.mmio.rd32(dwc3::kGusb3pipectl0));
-    } else {
-        klog("[MALUM-USB] xHCI%u DWC3 quirks skipped (%s, GSNPSID=0x%08x)\n", idx,
-             quirks ? "not DWC_usb3" : "malum_usb_quirks=0", snpsid);
-    }
+    board::after_reset(hc.mmio, snpsid, idx);
 
     /* Allocate uncached DMA rings & device tables */
     if (!alloc_dma_page(hc.dcbaa) || !alloc_dma_page(hc.cmd_ring) || !alloc_dma_page(hc.evt_ring) ||
@@ -1846,32 +1813,36 @@ bool init_controller(XhciController &hc, uint8_t idx, uint64_t phys) noexcept {
     }
 
     /* Allocate xHCI scratchpad buffers if controller requires them */
-    if (max_sp > 0u && max_sp <= 8u) {
+    if (max_sp > 8u) {
+        klog("[MALUM-USB] xHCI%u needs %u scratchpad buffers; at most 8 are supported\n", idx, max_sp);
+        return false;
+    }
+    if (max_sp > 0u) {
         if (!alloc_dma_page(hc.scratch_arr)) return false;
         auto *sp_arr = reinterpret_cast<volatile uint64_t *>(hc.scratch_arr.nc_va);
         for (uint32_t i = 0; i < max_sp; ++i) {
             if (!alloc_dma_page(hc.scratch_bufs[i])) return false;
-            sp_arr[i] = to_rp1_dma(hc.scratch_bufs[i].pa);
+            sp_arr[i] = to_dma(hc.scratch_bufs[i].pa);
         }
         auto *dcbaa = reinterpret_cast<volatile uint64_t *>(hc.dcbaa.nc_va);
-        dcbaa[0] = to_rp1_dma(hc.scratch_arr.pa);
+        dcbaa[0] = to_dma(hc.scratch_arr.pa);
     }
 
     /* Program CONFIG, DCBAAP, CRCR, ERST, ERDP */
     op_wr32(hc, kOpConfig, hc.max_slots);
-    const uint64_t dcbaa_dma = to_rp1_dma(hc.dcbaa.pa);
+    const uint64_t dcbaa_dma = to_dma(hc.dcbaa.pa);
     op_wr32(hc, kOpDcbaapLo, static_cast<uint32_t>(dcbaa_dma & 0xFFFFFFFFULL));
     op_wr32(hc, kOpDcbaapHi, static_cast<uint32_t>(dcbaa_dma >> 32));
 
     hc.cmd_enq = 0u;
     hc.cmd_pcs = 1u;
-    const uint64_t cmd_dma = to_rp1_dma(hc.cmd_ring.pa);
+    const uint64_t cmd_dma = to_dma(hc.cmd_ring.pa);
     op_wr32(hc, kOpCrcrLo, static_cast<uint32_t>(cmd_dma & 0xFFFFFFFFULL) | 1u /* RCS */);
     op_wr32(hc, kOpCrcrHi, static_cast<uint32_t>(cmd_dma >> 32));
 
     hc.evt_deq = 0u;
     hc.evt_ccs = 1u;
-    const uint64_t evt_dma = to_rp1_dma(hc.evt_ring.pa);
+    const uint64_t evt_dma = to_dma(hc.evt_ring.pa);
     auto *erst = reinterpret_cast<ErstEntry *>(hc.erst.nc_va);
     erst[0].base_lo = static_cast<uint32_t>(evt_dma & 0xFFFFFFFFULL);
     erst[0].base_hi = static_cast<uint32_t>(evt_dma >> 32);
@@ -1879,7 +1850,7 @@ bool init_controller(XhciController &hc, uint8_t idx, uint64_t phys) noexcept {
     erst[0].rsvd = 0u;
     __asm__ volatile("dsb st" ::: "memory");
 
-    const uint64_t erst_dma = to_rp1_dma(hc.erst.pa);
+    const uint64_t erst_dma = to_dma(hc.erst.pa);
     ir_wr32(hc, kIrErstSz, 1u);
     ir_wr32(hc, kIrErdpLo, static_cast<uint32_t>(evt_dma & 0xFFFFFFFFULL));
     ir_wr32(hc, kIrErdpHi, static_cast<uint32_t>(evt_dma >> 32));
@@ -1937,11 +1908,13 @@ bool register_usb() noexcept {
     if (!g_usb) return false;
     mem_zero(g_usb, sizeof(UsbDriverState));
 
-    const uint64_t rp1_bar1 = malum::eth::rp1_bar1_phys();
-    const bool ok0 = init_controller(g_usb->hc[0], 0u, rp1_bar1 + 0x200000ULL);
-    const bool ok1 = init_controller(g_usb->hc[1], 1u, rp1_bar1 + 0x300000ULL);
-    if (!ok0 && !ok1) {
-        klog("[MALUM-USB] No RP1 xHCI controllers active -> skipping\n");
+    bool any = false;
+    for (uint32_t c = 0; c < kNumControllers; ++c) {
+        const uint64_t phys = board::controller_phys(c);
+        if (phys != 0u && init_controller(g_usb->hc[c], static_cast<uint8_t>(c), phys)) any = true;
+    }
+    if (!any) {
+        klog("[MALUM-USB] No xHCI controllers active -> skipping\n");
         return false;
     }
 

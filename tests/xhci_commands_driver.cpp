@@ -103,7 +103,7 @@ uint64_t now_usec() {
 void udelay(uint32_t us) {
     g_now += us;
 }
-uint64_t to_rp1_dma(uint64_t pa) {
+uint64_t to_dma(uint64_t pa) {
     return pa | 0x1000000000ULL;
 }
 uint64_t ring_push(Trb *, uint64_t dma, uint32_t &enq, uint8_t &, uint32_t p0, uint32_t p1, uint32_t status,
@@ -239,7 +239,7 @@ void control_timeout() {
     if (g_commands.size() == 3u) {
         CHECK(type_of(g_commands[0]) == usb::kTrbStopEp && type_of(g_commands[1]) == usb::kTrbResetEp);
         CHECK(type_of(g_commands[2]) == usb::kTrbSetTrDeq);
-        const uint64_t next = to_rp1_dma(0x20000u) + 16u * g_hc.ep0_enq[3];
+        const uint64_t next = to_dma(0x20000u) + 16u * g_hc.ep0_enq[3];
         CHECK(g_commands[2].p0 == static_cast<uint32_t>(next | 1u) && g_commands[2].p1 == next >> 32);
         for (const Trb &t : g_commands)
             CHECK(t.ctrl >> 24 == 3u && ((t.ctrl >> 16) & 0x1Fu) == 1u);

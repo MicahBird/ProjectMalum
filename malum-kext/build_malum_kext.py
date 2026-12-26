@@ -96,6 +96,7 @@ SOURCES = [
     "netdisk.cpp",
     "usb_storage_rp1.cpp",
     "xhci_rp1.cpp",
+    "xhci_board_rp1.cpp",
     "sdio_bcm2712.cpp",
     "wifi_bcm43455.cpp",
     "bluetooth_cyw43455.cpp",
@@ -146,6 +147,9 @@ RK3588_SOURCES = [
     "apple_block_raw.cpp",
     "eth_registry.cpp",  # the IOEthernetInterface object macOS looks for, shared with the Pi
     "eth_rk3588_gmac.cpp",
+    "xhci_rp1.cpp",  # xhci_board_rk3588.cpp has the board's controller
+    "xhci_board_rk3588.cpp",
+    "usb_storage_rp1.cpp",
     "trap_census.cpp",  # defines the words the EL1 shim reads at the start of the RW region
     "osmetaclass_lock.cpp",
     "kext_runtime.cpp",

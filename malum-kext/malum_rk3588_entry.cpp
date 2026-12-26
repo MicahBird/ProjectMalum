@@ -5,7 +5,9 @@
 #include "nvme_bcm2712.hpp"
 #include "nvram_controller.hpp"
 #include "trap_census.hpp"
+#include "usb_storage_rp1.hpp"
 #include "vma2_kpi.hpp"
+#include "xhci_rp1.hpp"
 
 /* build_malum_kext.py hooks this name on every board. */
 extern "C" int malum_pi5_before_find_bsd_root(char *rootName, unsigned int rootNameSize, uint32_t *rootDev,
@@ -25,10 +27,13 @@ extern "C" int malum_pi5_before_find_bsd_root(char *rootName, unsigned int rootN
             malum::eth::register_timesync_ethernet_stub();
             const bool ethernet = malum::eth::register_ethernet();
             malum::klog("[MALUM-RK3588] Ethernet %s\n", ethernet ? "online" : "unavailable");
+            const bool usb = malum::xhci::register_usb();
+            malum::klog("[MALUM-RK3588] USB %s\n", usb ? "online" : "unavailable");
         }
     }
     const int status = kpi_IOFindBSDRoot(rootName, rootNameSize, rootDev, flags);
     if (s_active) {
+        malum::usb_stor::root_device_resolved();
         malum::nvme::root_device_resolved();
         if (status == 0 && rootName && rootNameSize) malum::nvram::root_device_resolved(rootName);
     }
