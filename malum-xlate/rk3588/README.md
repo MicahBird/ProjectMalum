@@ -165,12 +165,13 @@ load and replugging the cable have not been tested.
 
 Copying 512 MB over SSH in that state gave only 2.7 MB/s to the board and 5 MB/s from it, with the data intact, and
 the MAC's status showed that it had run out of receive buffers. The driver has since got a longer ring and a
-real-time worker thread; the speed with them has not been measured.
+real-time worker thread; the same copies then ran at 3.3 and 5.4 MB/s, so the ring was not the main limit.
 
-A load test of eight processes hashing in loops had not finished when it was given up, so sustained load on all
-cores has not passed. Why is not known yet.
-To help find out, the EL2 stub prints each core's clock as it starts (`clock=...MHz`, measured over 1 ms), and the
-boot-arg `malum_trapstat=1` makes the [trap census](../../malum-kext/README.md) report on the console.
+The cores are slow. On a board the first three (A55) measured 449 MHz at startup (`clock=...MHz` on the console,
+timed over 1 ms); nothing in the boot chain or XNU raises it, and the A76 clocks have not been read. Hashing a
+512 MB file with `shasum -a 256` took 67 s of CPU time. Eight busy processes on the eight cores all made progress
+for 30 s, without a panic; a longer load test has not been run. The boot-arg `malum_trapstat=1` makes the
+[trap census](../../malum-kext/README.md) report on the console.
 
 SSH needs an image built with `malum-install ... --ssh-key <public key>`.
 
