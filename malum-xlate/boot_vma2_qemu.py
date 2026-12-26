@@ -16,7 +16,7 @@ from pathlib import Path
 
 if os.environ.get("MALUM_PROBES_DIR"): sys.path.insert(0, os.environ["MALUM_PROBES_DIR"])
 from appledt import DeviceTree
-from extract_ipsw import unwrap_im4p
+from extract_ipsw import apfs_from_disk, unwrap_im4p
 from board_bcm2712 import BA_PA, DT_PA, KC_PA, PHYS_BASE, RD_PA, TC_PA, VIRT_BASE  # the packer's layout
 from nvram import NVRAMBootSpec, empty_bank
 
@@ -39,7 +39,8 @@ ap.add_argument("--serial", type=Path, default=WORK / "qemu_serial.log")
 ap.add_argument("--seconds", type=int, default=180, help="stop QEMU after this long")
 args = ap.parse_args()
 
-KC_IMG, RD_IMG, TC_IMG = args.kernel, args.ramdisk, WORK / "vma2_qemu.trustcache"
+KC_IMG, RD_IMG, TC_IMG = args.kernel, WORK / "vma2_qemu_ramdisk.raw", WORK / "vma2_qemu.trustcache"
+RD_IMG.write_bytes(apfs_from_disk(args.ramdisk.read_bytes()))  # rd=md0 mounts a bare container
 module = args.ramdisk_trustcache.read_bytes()
 TC_IMG.write_bytes(struct.pack("<II", 1, 8) + (unwrap_im4p(module) if module[:1] == b"0" else module))
 if args.two_security_states:

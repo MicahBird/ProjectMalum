@@ -135,6 +135,12 @@ class Layout(unittest.TestCase):
         with self.assertRaises(ValueError):
             pack_opi5.build_boot_args(rk.RK3588, 1, "x" * 1024)
 
+    def test_kernel_data_starts_above_the_ramdisk(self):
+        size = 0x16400000
+        top = struct.unpack_from("<Q", pack_opi5.build_boot_args(rk.RK3588, 1, "", size), 32)[0]
+        self.assertGreaterEqual(top, pack_opi5.RD_PA + size)
+        self.assertLess(top, pack_opi5.PHYS_BASE + rk.RK3588.mem_size)
+
 
 if __name__ == "__main__":
     unittest.main()

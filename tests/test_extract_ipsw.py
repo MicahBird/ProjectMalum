@@ -132,6 +132,16 @@ class TestGptWrap(unittest.TestCase):
             self.assertEqual((first, last), (40, 40 + len(apfs) // 512 - 1))
         self.assertEqual(disk[40 * 512 : 40 * 512 + len(apfs)], apfs)
 
+    def test_container_comes_back_out(self) -> None:
+        apfs = fake_apfs()
+        for image in (apfs, ex.wrap_gpt(apfs)):
+            self.assertEqual(ex.apfs_from_disk(image), apfs)
+        no_container = bytearray(ex.wrap_gpt(apfs))
+        no_container[40 * 512 + 32] ^= 1
+        for bad in (bytes(0x10000), bytes(no_container)):
+            with self.assertRaises(ValueError):
+                ex.apfs_from_disk(bad)
+
     def test_ramdisk_image_inputs(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             apfs = fake_apfs()

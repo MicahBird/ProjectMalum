@@ -42,7 +42,7 @@ and it read back as 0 each time. Don't retry that.
 The EL1 shim handles it instead. vma2 already takes SGIs and device interrupts as Group 1, so only the virtual timer
 moves: it is served inside AppleARMGICv3's `ICC_IAR1_EL1` read, and from `sleh_irq` before that driver exists.
 In QEMU (`boot_vma2_qemu.py --two-security-states`, which reports the same `GICD_CTLR` as the board) the kernel reaches
-mounting its ramdisk on four cores, and hangs without this. The [kernel image](#kernel-image) has run with it on the
+running its restore ramdisk on four cores, and hangs without this. The [kernel image](#kernel-image) has run with it on the
 board, on one core.
 
 ## Install on the SD card
@@ -106,12 +106,16 @@ booti ${kernel_addr_r} - ${fdtcontroladdr}
 
 ## Kernel image
 
-`pack_opi5.py` packs XNU for one Cortex-A55 core with no drivers and no root filesystem. Make `vma2_arm64_e.img` with
+`pack_opi5.py` packs XNU for one Cortex-A55 core with no drivers, optionally with the IPSW's restore ramdisk. Make `vma2_arm64_e.img` with
 steps 1 and 2 of [Build and boot](../README.md) (not the Pi 5 drivers of step 3), then:
 
 ```sh
-python3 malum-xlate/pack_opi5.py --trustcache build/macos27-rootfs/<ramdisk>.trustcache
+python3 malum-xlate/pack_opi5.py --trustcache build/macos27-rootfs/<ramdisk>.trustcache \
+  --ramdisk build/work/ramdisk_gpt.raw
 ```
+
+`extract_ipsw.py --ramdisk` writes that ramdisk. With it the image is about 490 MiB; leave `--ramdisk` out for an
+image of about 130 MiB that stops at XNU's wait for a root device.
 
 Copy `build/work/opi5-kernel.img` to the TFTP server and, at U-Boot's prompt, after the settings in
 [Load over Ethernet](#load-over-ethernet):
@@ -121,9 +125,12 @@ tftpboot 0x40000000 opi5-kernel.img
 booti 0x40000000 - ${fdtcontroladdr}
 ```
 
-The image must be loaded at `0x40000000`: it is flat, and each part is already at the address it runs from. On the board it
-printed the EL2 stub's banner and XNU's log, and stopped at `Waiting on … IOMedia`, XNU's wait for a root device. That
-run was on the A55, loaded over TFTP.
+The image must be loaded at `0x40000000`: it is flat, and each part is already at the address it runs from. On the board, the
+image without a ramdisk printed the EL2 stub's banner and XNU's log, and stopped at `Waiting on … IOMedia`. That run was
+on the A55, loaded over TFTP. The image with a ramdisk has not run on the board.
+
+The restore ramdisk has no shell. Its `launchd` starts Apple's restore daemon, which logs `CHECKPOINT` lines; with no
+drivers it can't reach any disk.
 
 - Memory is `0x42f04000`–`0xdef04000` (2.4 GiB), below the first range Linux reports as reserved. The rest is unused.
 - The wall clock does not advance: RK3588 has no PL031, so XNU's driver reads a page of zeros.
@@ -131,8 +138,9 @@ run was on the A55, loaded over TFTP.
   receive-ready routines for the 8250. U-Boot's line settings stay. Transmit has run on the board; receive has not.
 
 `--qemu-virt` packs the same layout for QEMU's `virt` machine, without the serial patches. That image boots XNU on an
-emulated A55, with one or two GIC security states, up to the wait for a root device (with two, after the test-only
-flash patches in `boot_vma2_qemu.py`). QEMU's own device tree sits at `0x40000000`, so it can't load the flat file
+emulated A55. Without a ramdisk it reaches the wait for a root device with one or two GIC security states (with two,
+after the test-only flash patches in `boot_vma2_qemu.py`). With the ramdisk and one state, the restore environment runs
+as far as enabling USB. QEMU's own device tree sits at `0x40000000`, so it can't load the flat file
 whole; load the parts at their addresses.
 
 ## Board facts read under Linux

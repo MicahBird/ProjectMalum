@@ -5,7 +5,8 @@ The image is flat: every part sits at its final physical address relative to the
 nothing is copied at boot. At U-Boot's prompt:
     tftpboot 0x40000000 opi5-kernel.img
     booti 0x40000000 - ${fdtcontroladdr}
-It holds one core and no root filesystem: XNU starts, then waits for a root device.
+It holds one core and no drivers. With --ramdisk, XNU roots from the IPSW's restore ramdisk and runs its launchd;
+without it, XNU waits for a root device.
 """
 from __future__ import annotations
 
@@ -17,9 +18,9 @@ import tempfile
 from pathlib import Path
 
 from appledt import DeviceTree
-from board_bcm2712 import BA_PA, DT_PA, EL2_PA, KC_PA, PHYS_BASE, TC_PA, VIRT_BASE  # the EL2 stub's layout
+from board_bcm2712 import BA_PA, DT_PA, EL2_PA, KC_PA, PHYS_BASE, RD_PA, TC_PA, VIRT_BASE  # the EL2 stub's layout
 from board_rk3588 import QEMU_VIRT, RK3588, Board, describe_machine, patch_serial
-from extract_ipsw import unwrap_im4p
+from extract_ipsw import apfs_from_disk, unwrap_im4p
 from nvram import NVRAMBootSpec, empty_bank
 
 SRC = Path(__file__).resolve().parent
@@ -43,7 +44,7 @@ def build_el2(board: Board) -> bytes:
         return raw.read_bytes()
 
 
-def build_device_tree(template: bytes, board: Board, trustcache_size: int) -> bytes:
+def build_device_tree(template: bytes, board: Board, trustcache_size: int, ramdisk_size: int = 0) -> bytes:
     dt = DeviceTree(template)
     dt.resolve_placeholders()
     describe_machine(dt, board)
@@ -60,14 +61,17 @@ def build_device_tree(template: bytes, board: Board, trustcache_size: int) -> by
         dt.put(chosen, f"nvram-{name}", struct.pack("<I", value))
     dt.set("/device-tree/memory", "reg", struct.pack("<QQ", PHYS_BASE, board.mem_size))
     dt.put(chosen + "/memory-map", "TrustCache", struct.pack("<QQ", TC_PA, trustcache_size))
+    if ramdisk_size:
+        dt.put(chosen + "/memory-map", "RAMDisk", struct.pack("<QQ", RD_PA, ramdisk_size))
     return dt.serialize()
 
 
-def build_boot_args(board: Board, dt_size: int, cmdline: str) -> bytes:
+def build_boot_args(board: Board, dt_size: int, cmdline: str, ramdisk_size: int = 0) -> bytes:
     encoded = cmdline.encode("ascii")
     if len(encoded) >= 1024:
         raise ValueError("boot-args do not fit in boot_args.CommandLine")
-    top_of_kernel_data = (BA_PA + 0x10000 + 0x3fffff) & ~0x3fffff
+    end_of_payload = RD_PA + ramdisk_size if ramdisk_size else BA_PA + 0x10000
+    top_of_kernel_data = (end_of_payload + 0x3fffff) & ~0x3fffff
     ba = bytearray(0x1000)
     struct.pack_into("<HH", ba, 0, 2, 2)
     struct.pack_into("<QQQQ", ba, 8, VIRT_BASE, PHYS_BASE, board.mem_size, top_of_kernel_data)
@@ -99,15 +103,22 @@ def layout(parts: dict[int, bytes]) -> bytes:
     return bytes(image)
 
 
-def pack(kernel: bytes, template: bytes, trustcache: bytes, el2: bytes, board: Board, cmdline: str) -> bytes:
+def pack(kernel: bytes, template: bytes, trustcache: bytes, el2: bytes, board: Board, cmdline: str,
+         ramdisk: bytes | None = None) -> bytes:
     kc = bytearray(kernel)
     if board.uart_is_8250:
         patch_serial(kc, KERNEL_VB)
     if trustcache[:1] == b"0":  # IM4P
         trustcache = unwrap_im4p(trustcache)
     tc = struct.pack("<II", 1, 8) + trustcache
-    dt = build_device_tree(template, board, len(tc))
-    parts = {EL2_PA: el2, TC_PA: tc, KC_PA: bytes(kc), DT_PA: dt, BA_PA: build_boot_args(board, len(dt), cmdline)}
+    container = apfs_from_disk(ramdisk) if ramdisk is not None else b""
+    if container:
+        cmdline += " rd=md0"
+    dt = build_device_tree(template, board, len(tc), len(container))
+    parts = {EL2_PA: el2, TC_PA: tc, KC_PA: bytes(kc), DT_PA: dt,
+             BA_PA: build_boot_args(board, len(dt), cmdline, len(container))}
+    if container:
+        parts[RD_PA] = container
     if LOAD_PA <= board.rtc_pa < TC_PA:
         parts[board.rtc_pa] = bytes(0x1000)
     return layout(parts)
@@ -118,13 +129,14 @@ def main() -> None:
     ap.add_argument("--kernel", type=Path, default=WORK / "vma2_arm64_e.img")
     ap.add_argument("--device-tree", type=Path, default=DOWNLOADS / "DeviceTree.vma2macosap.bin")
     ap.add_argument("--trustcache", type=Path, required=True, help="a TrustCache from the IPSW, raw or IM4P")
+    ap.add_argument("--ramdisk", type=Path, help="the IPSW's restore ramdisk, as extract_ipsw.py --ramdisk writes it")
     ap.add_argument("--boot-args", default=BOOT_ARGS)
     ap.add_argument("--out", type=Path, default=WORK / "opi5-kernel.img")
     ap.add_argument("--qemu-virt", action="store_true", help="pack for QEMU's virt machine instead of the board")
     args = ap.parse_args()
     board = QEMU_VIRT if args.qemu_virt else RK3588
     image = pack(args.kernel.read_bytes(), args.device_tree.read_bytes(), args.trustcache.read_bytes(),
-                 build_el2(board), board, args.boot_args)
+                 build_el2(board), board, args.boot_args, args.ramdisk.read_bytes() if args.ramdisk else None)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     partial = args.out.with_name(args.out.name + ".tmp")
     partial.write_bytes(image)

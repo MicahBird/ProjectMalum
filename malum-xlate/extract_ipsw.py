@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import ctypes
 import ctypes.util
+import io
 import os
 import plistlib
 import shutil
@@ -23,6 +24,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
+import gpt
 from malum_xlate import VMA2_TEXT_EXEC_OFF, VMA2_TEXT_EXEC_SIZE, VMA2_VIRT_BASE
 
 DOWNLOADS = Path(os.environ.get("MALUM_DOWNLOADS_DIR", "build/downloads/macos27-27.2.1-26B131"))
@@ -218,6 +220,19 @@ def wrap_gpt(apfs: bytes, disk_guid: uuid.UUID | None = None, part_guid: uuid.UU
     disk[backup_entries * SECTOR : (total - 1) * SECTOR] = entries
     disk[(total - 1) * SECTOR :] = header(total - 1, 1, backup_entries)
     return bytes(disk)
+
+
+def apfs_from_disk(image: bytes) -> bytes:
+    """The raw APFS container of a ramdisk image. XNU's rd=md0 mounts that, not a partitioned disk."""
+    if is_apfs_container(image):
+        return image
+    found = [p for p in gpt.partitions(io.BytesIO(image)) if p["type"] == str(APFS_PART_TYPE).upper()]
+    if len(found) != 1:
+        raise ValueError(f"ramdisk has {len(found)} APFS partitions, expected 1")
+    container = image[found[0]["first_lba"] * SECTOR : (found[0]["last_lba"] + 1) * SECTOR]
+    if not is_apfs_container(container):
+        raise ValueError("the ramdisk's APFS partition holds no container")
+    return container
 
 
 def ramdisk_disk_image(payload: bytes, scratch: Path) -> bytes:
