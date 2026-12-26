@@ -127,10 +127,12 @@ booti 0x40000000 - ${fdtcontroladdr}
 ```
 
 The image must be loaded at `0x40000000`: it is flat, and each part is already at the address it runs from. Both images have run on the
-board with one A55 core, loaded over TFTP. More than one core has not run on the board. Without a ramdisk, XNU's log stops at `Waiting on … IOMedia`. With it, the restore
+board with one A55 core, loaded over TFTP, and the ramdisk image with all eight: XNU, which panics if a core does not
+come up, reached the restore environment. Nothing has loaded the cores there. Without a ramdisk, XNU's log stops at `Waiting on … IOMedia`. With it, the restore
 environment reaches `CHECKPOINT BEGIN: … enable_usb` and waits there. Log times count from power-on, U-Boot included.
 
-The restore ramdisk has no shell. Its `launchd` starts Apple's restore daemon, which logs `CHECKPOINT` lines; with no
+In every ramdisk run, board and QEMU, `kernelmanagerd` exits because it can't make its temporary directory; the boot
+goes on. The restore ramdisk has no shell. Its `launchd` starts Apple's restore daemon, which logs `CHECKPOINT` lines; with no
 drivers it can't reach any disk.
 
 - XNU sees each core's real `MPIDR_EL1` (cores differ in `Aff1`), since its GICv3 driver matches redistributors and

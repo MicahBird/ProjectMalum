@@ -76,6 +76,9 @@
 static volatile uint64_t g_cpu_entry[MAX_CPUS];
 static volatile uint64_t g_cpu_ctx[MAX_CPUS];
 static volatile uint32_t g_cpu_on_logged[MAX_CPUS]; /* the CPU_ON caller has printed its result */
+#ifdef MALUM_CPU_AFF1
+static volatile uint32_t g_cpu_online_logged[MAX_CPUS]; /* the new CPU has printed its own line */
+#endif
 static volatile uint64_t g_relay_hcr[MAX_CPUS];
 static volatile uint32_t g_relay_active[MAX_CPUS];
 static volatile uint64_t g_relay_pulses[MAX_CPUS];
@@ -573,6 +576,12 @@ void el2_handle_sync(TrapFrame *tf) {
                 uart_puts("[EL2 SMP] smc PSCI_CPU_ON rc="); uart_hex(rc); uart_puts("\n");
                 g_cpu_on_logged[target] = 1u;
                 __asm__ volatile("sev" ::: "memory");
+#ifdef MALUM_CPU_AFF1
+                /* Nothing serialises the UART between cores: let the new one finish its line. At most 20 ms. */
+                for (uint64_t start = read_cntpct(); rc == 0 && !g_cpu_online_logged[target] &&
+                                                     read_cntpct() - start < read_cntfrq() / 50ULL;)
+                    __asm__ volatile("yield");
+#endif
                 tf->x[0] = (rc == 0 || rc == (uint64_t)-4LL) ? 0ULL : rc;
             } else {
                 tf->x[0] = (uint64_t)-2LL; /* INVALID_PARAMETERS */
@@ -717,7 +726,18 @@ void el2_secondary_main(uint64_t cpu_id) {
         __asm__ volatile("yield");
 #endif
     el2_setup_cpu(cpu_id);
-    uart_puts("[EL2 SMP] Secondary CPU online -> EL1 cpu="); uart_hex(cpu_id); uart_puts("\n");
+    uart_puts("[EL2 SMP] Secondary CPU online -> EL1 cpu=");
+    uart_hex(cpu_id);
+#ifdef MALUM_CPU_AFF1
+    uint64_t midr = 0;
+    __asm__ volatile("mrs %0, midr_el1" : "=r"(midr));
+    uart_puts(" MIDR=");
+    uart_hex(midr); /* which kind of core this is */
+    uart_puts("\n");
+    g_cpu_online_logged[cpu_id] = 1u;
+#else
+    uart_puts("\n");
+#endif
     enter_el1_kernel(entry, ctx);
 }
 
@@ -749,6 +769,9 @@ void el2_main(void) {
         g_cpu_entry[i]    = 0ULL;
         g_cpu_ctx[i]      = 0ULL;
         g_cpu_on_logged[i] = 0u;
+#ifdef MALUM_CPU_AFF1
+        g_cpu_online_logged[i] = 0u;
+#endif
         g_relay_hcr[i]    = 0ULL;
         g_relay_active[i] = 0u;
         g_relay_pulses[i] = 0ULL;
