@@ -33,9 +33,10 @@ from) and U-Boot (`uboot.config`). 921600 can't be divided accurately from UART2
 
 ## Interrupt controller security
 
-`tf-a-gic.patch` sets `GICD_CTLR.DS` before TF-A configures the GIC-600, so there is one security state: the OS can
-use Group 0 interrupts, which arrive as FIQ, as XNU expects. **This removes the secure world's interrupt isolation:**
-non-secure software can reconfigure every interrupt, including TF-A's own. TF-A is built without a secure payload.
+The GIC-600 keeps two security states, so the OS owns only non-secure Group 1 interrupts, which arrive as IRQ;
+Group 0, which arrives as FIQ, stays with the secure world. TF-A can't change this here: on the board (`GICD_IIDR`
+`0x0201743b`), a diagnostic BL31 wrote `GICD_CTLR.DS` at EL3 before and after distributor setup, with all groups off,
+and it read back as 0 each time. Don't retry that; XNU's interrupt handling has to adapt instead.
 
 ## Install on the SD card
 
