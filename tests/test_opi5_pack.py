@@ -1,0 +1,140 @@
+"""The Orange Pi 5 kernel image: serial patches, DeviceTree edits and layout (malum-xlate/pack_opi5.py)."""
+import shutil
+import struct
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "malum-xlate"))
+sys.path.insert(0, str(ROOT / "tests"))
+import appledt  # noqa: E402
+import board_rk3588 as rk  # noqa: E402
+import pack_opi5  # noqa: E402
+from test_appledt_nvram import node, prop  # noqa: E402
+
+CC, OBJCOPY = "aarch64-linux-gnu-gcc", "aarch64-linux-gnu-objcopy"
+VB = 0xfffffe000a7f9000  # any base below the patched addresses
+
+
+def serial_code() -> bytearray:
+    kc = bytearray(0x1000)
+    for va, orig, _ in rk.SERIAL_PATCHES:
+        struct.pack_into(f"<{len(orig)}I", kc, va - VB, *orig)
+    return kc
+
+
+class SerialPatches(unittest.TestCase):
+    def test_patches_replace_only_their_words(self):
+        kc = serial_code()
+        expected = bytearray(kc)
+        for va, _, new in rk.SERIAL_PATCHES:
+            struct.pack_into(f"<{len(new)}I", expected, va - VB, *new)
+        rk.patch_serial(kc, VB)
+        self.assertEqual(kc, expected)
+
+    def test_a_different_kernel_is_left_untouched(self):
+        for va, _, _ in rk.SERIAL_PATCHES:
+            kc = serial_code()
+            kc[va - VB] ^= 1
+            before = bytes(kc)
+            with self.subTest(va=hex(va)), self.assertRaises(ValueError):
+                rk.patch_serial(kc, VB)
+            self.assertEqual(bytes(kc), before)
+
+    @unittest.skipUnless(shutil.which(CC) and shutil.which(OBJCOPY), f"needs {CC} and {OBJCOPY}")
+    def test_replacement_words_are_the_intended_instructions(self):
+        source = ("ret\n"
+                  "ldr w8, [x8, #0x14]\nubfx w0, w8, #5, #1\nnop\n"  # 8250 LSR.THRE
+                  "ldr w8, [x8, #0x14]\nand w0, w8, #1\nnop\n")  # 8250 LSR.DR
+        with TemporaryDirectory() as temp:
+            obj, raw = Path(temp) / "a.o", Path(temp) / "a.bin"
+            subprocess.run([CC, "-c", "-x", "assembler", "-", "-o", str(obj)], input=source, text=True, check=True)
+            subprocess.run([OBJCOPY, "-O", "binary", "-j", ".text", str(obj), str(raw)], check=True)
+            code = raw.read_bytes()
+        words = [word for _, _, new in rk.SERIAL_PATCHES for word in new]
+        self.assertEqual(list(struct.unpack(f"<{len(code) // 4}I", code)), words)
+
+
+def template() -> appledt.DeviceTree:
+    def named(name, *props, kids=()):
+        return node([prop("name", name.encode() + b"\0"), *props], list(kids))
+
+    reg = prop("reg", bytes(16))
+    arm_io = named("arm-io", prop("ranges", bytes(24)), kids=[
+        named(n, reg) for n in ("uart0", "gic", "pl031-rtc", "gfx", "pvpanic")])
+    cpus = named("cpus", kids=[named(f"cpu{i}", prop("state", b"waiting\0")) for i in range(6)])
+    return appledt.DeviceTree(named("device-tree", prop("clock-frequency", bytes(4)), kids=[
+        arm_io, cpus, named("product", prop("product-name", b"x\0"), prop("product-description", b"x\0")),
+        named("port-virtual-1")]))
+
+
+class DeviceTreeEdits(unittest.TestCase):
+    def physical(self, dt, path):
+        """Translate a node's reg windows through /arm-io ranges, as XNU does."""
+        ranges = list(struct.iter_unpack("<QQQ", dt.get("/device-tree/arm-io", "ranges")))
+        windows = []
+        for child, size in struct.iter_unpack("<QQ", dt.get(path, "reg")):
+            matches = [parent + child - base for base, parent, length in ranges if base <= child < base + length]
+            self.assertEqual(len(matches), 1, f"{path}: {child:#x} is in {len(matches)} ranges")
+            windows.append((matches[0], size))
+        return windows
+
+    def test_registers_and_first_range(self):
+        for board in (rk.RK3588, rk.QEMU_VIRT):
+            dt = template()
+            rk.describe_machine(dt, board)
+            with self.subTest(uart=hex(board.uart_pa)):
+                # A SoC base of 0 stops XNU before its console exists.
+                first = struct.unpack_from("<QQQ", dt.get("/device-tree/arm-io", "ranges"))
+                self.assertEqual(first, (0, board.mmio_pa, board.mmio_size))
+                self.assertEqual(self.physical(dt, "/device-tree/arm-io/uart0"), [(board.uart_pa, 0x1000)])
+                self.assertEqual([pa for pa, _ in self.physical(dt, "/device-tree/arm-io/gic")],
+                                 [board.gicd_pa, board.gicr_pa, board.its_pa])
+                self.assertEqual(self.physical(dt, "/device-tree/arm-io/pl031-rtc"), [(board.rtc_pa, 0x1000)])
+
+    def test_one_running_core_and_no_virtual_devices(self):
+        dt = template()
+        rk.describe_machine(dt, rk.RK3588)
+        self.assertEqual(dt.children["/device-tree/cpus"], ["/device-tree/cpus/cpu0"])
+        self.assertEqual(dt.get("/device-tree/cpus/cpu0", "state"), b"running\0")
+        for gone in ("/device-tree/arm-io/gfx", "/device-tree/arm-io/pvpanic", "/device-tree/port-virtual-1"):
+            self.assertNotIn(gone, dt.nodes)
+
+
+class Layout(unittest.TestCase):
+    def test_parts_land_at_their_addresses_behind_an_image_header(self):
+        image = pack_opi5.layout({pack_opi5.EL2_PA: b"stub", pack_opi5.TC_PA: b"tc"})
+        branch = struct.unpack_from("<I", image)[0]
+        self.assertEqual(branch >> 26, 0b000101)
+        self.assertEqual(pack_opi5.LOAD_PA + (branch & 0x3ffffff) * 4, pack_opi5.EL2_PA)
+        self.assertEqual(struct.unpack_from("<Q", image, 16)[0], len(image))
+        self.assertEqual(image[56:60], b"ARM\x64")
+        self.assertEqual(image[pack_opi5.EL2_PA - pack_opi5.LOAD_PA:][:4], b"stub")
+        self.assertEqual(image[-2:], b"tc")
+
+    def test_overlapping_parts_are_refused(self):
+        for parts in ({pack_opi5.TC_PA: bytes(8), pack_opi5.TC_PA + 4: b"x"}, {pack_opi5.LOAD_PA: b"x"}):
+            with self.subTest(parts=list(parts)), self.assertRaises(ValueError):
+                pack_opi5.layout(parts)
+
+    def test_board_memory_avoids_registers_and_firmware_reservations(self):
+        end = pack_opi5.PHYS_BASE + rk.RK3588.mem_size
+        self.assertLessEqual(end, 0xdf800000)  # first reservation below 4 GiB in the board's /proc/iomem
+        self.assertLessEqual(end, rk.RK3588.mmio_pa)
+        self.assertTrue(pack_opi5.LOAD_PA <= rk.RK3588.rtc_pa < pack_opi5.TC_PA)
+
+    def test_boot_args(self):
+        ba = pack_opi5.build_boot_args(rk.RK3588, 0x1234, "serial=3")
+        self.assertEqual(struct.unpack_from("<QQQ", ba, 8),
+                         (pack_opi5.VIRT_BASE, pack_opi5.PHYS_BASE, rk.RK3588.mem_size))
+        self.assertEqual(struct.unpack_from("<I", ba, 0x68)[0], 0x1234)
+        self.assertEqual(ba[0x6c:0x75], b"serial=3\0")
+        with self.assertRaises(ValueError):
+            pack_opi5.build_boot_args(rk.RK3588, 1, "x" * 1024)
+
+
+if __name__ == "__main__":
+    unittest.main()

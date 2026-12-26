@@ -1,7 +1,8 @@
-# Orange Pi 5 (RK3588S) boot chain
+# Orange Pi 5 (RK3588S)
 
-Experimental. **macOS does not boot on the Orange Pi 5 yet.** This directory builds a bootloader that can be read over
-a 115200 baud serial adapter, and a probe that reports what the later stages depend on.
+Experimental. **macOS does not boot on the Orange Pi 5 yet.** This directory covers a bootloader that can be read over
+a 115200 baud serial adapter, a probe that reports what the later stages depend on, and a
+[first kernel image](#kernel-image) that has only run in QEMU.
 
 ## Build
 
@@ -101,6 +102,37 @@ setenv serverip <server address>
 tftpboot ${kernel_addr_r} opi5-probe.img
 booti ${kernel_addr_r} - ${fdtcontroladdr}
 ```
+
+## Kernel image
+
+`pack_opi5.py` packs XNU for one Cortex-A55 core with no drivers and no root filesystem. Make `vma2_arm64_e.img` with
+steps 1 and 2 of [Build and boot](../README.md) (not the Pi 5 drivers of step 3), then:
+
+```sh
+python3 malum-xlate/pack_opi5.py --trustcache build/macos27-rootfs/<ramdisk>.trustcache
+```
+
+Copy `build/work/opi5-kernel.img` to the TFTP server and, at U-Boot's prompt, after the settings in
+[Load over Ethernet](#load-over-ethernet):
+
+```text
+tftpboot 0x40000000 opi5-kernel.img
+booti 0x40000000 - ${fdtcontroladdr}
+```
+
+The image must be loaded at `0x40000000`: it is flat, and each part is already at the address it runs from. Expected:
+the EL2 stub's banner, then XNU's log, stopping while it waits for a root device.
+
+- Memory is `0x42f04000`–`0xdef04000` (2.4 GiB), below the first range Linux reports as reserved. The rest is unused.
+- The wall clock does not advance: RK3588 has no PL031, so XNU's driver reads a page of zeros.
+- XNU only has a PL011 driver that this platform matches, so `board_rk3588.py` rewrites its init, transmit-ready and
+  receive-ready routines for the 8250. U-Boot's line settings stay. QEMU has no 8250 there: these three patches have
+  **not run** anywhere.
+
+`--qemu-virt` packs the same layout for QEMU's `virt` machine, without the serial patches. That image boots XNU on an
+emulated A55, with one or two GIC security states, up to the wait for a root device (with two, after the test-only
+flash patches in `boot_vma2_qemu.py`). QEMU's own device tree sits at `0x40000000`, so it can't load the flat file
+whole; load the parts at their addresses.
 
 ## Board facts read under Linux
 

@@ -15,6 +15,7 @@ bare-metal at EL1 on the Pi 5's Cortex-A76 cores (ARMv8.2-A, `BCM2712`). Stage-2
 | `tlb_pages.h` | Four words the EL2 stub changes in the kernel, so range TLB flushes go page by page on the Cortex-A76 (`malum_tlb_pages=0` turns it off). |
 | `malum_pack.py` | Packs the Apple DeviceTree, TrustCache and translated `vma2` Mach-O into the Pi 5 kernel image. Needs the matching 24 MHz armstub at boot. |
 | `board_bcm2712.py` | The Pi 5 half of `malum_pack.py`: memory map, DeviceTree nodes and Stage-1's console and framebuffer code. |
+| `pack_opi5.py` / `board_rk3588.py` | Experimental Orange Pi 5 kernel image: memory map, DeviceTree and XNU's serial routines for its 8250. See [rk3588/](rk3588/README.md). |
 | `build_armstub.py` | Builds the Pi 5 EL3 firmware and its notices from pinned TF-A sources. |
 | `insncheck/` | Guest-side check that instructions the EL1 shim emulates or rewrites give the same results as real Apple hardware (below). |
 | `malum_audit.py` | Checks that no untranslated Apple-only encodings are left, branch fixups are valid and the TrustCache is sorted. |

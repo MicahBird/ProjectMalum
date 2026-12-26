@@ -88,10 +88,12 @@ python3 -m unittest discover -s tests -v
 
 echo "=== [6/8] Freestanding AArch64 EL2 micro-hypervisor build (-Werror, zero RWX) ==="
 EL2_MAX_BYTES=10944
-for target in pi5 qemu; do
+for target in pi5 qemu opi5; do
     extra_defs=()
     if [ "$target" = "pi5" ]; then
         extra_defs=(-DTARGET_PI5)
+    elif [ "$target" = "opi5" ]; then
+        extra_defs=(-DMALUM_UART_8250)
     fi
     aarch64-linux-gnu-gcc -ffreestanding -nostdlib -Os -Wall -Wextra -Werror \
         -mcpu=cortex-a76 ${extra_defs[@]+"${extra_defs[@]}"} \

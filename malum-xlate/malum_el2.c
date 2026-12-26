@@ -30,6 +30,8 @@
 #ifndef MALUM_PSCI_AFF_SHIFT
 #define MALUM_PSCI_AFF_SHIFT 8 /* BCM2712 Cortex-A76 uses Aff1 = core ID */
 #endif
+#elif defined(MALUM_UART_8250)
+#define UART_BASE 0xfeb50000ULL /* RK3588 UART2, DW 8250 with 32-bit registers; U-Boot set 115200 8N1 */
 #else
 #define UART_BASE 0x09000000ULL
 #endif
@@ -70,12 +72,22 @@ static volatile uint64_t g_relay_hcr[MAX_CPUS];
 static volatile uint32_t g_relay_active[MAX_CPUS];
 static volatile uint64_t g_relay_pulses[MAX_CPUS];
 
+#ifdef MALUM_UART_8250
+static inline void uart_putc(char c) {
+    volatile uint32_t *thr = (volatile uint32_t *)(UART_BASE + 0x00);
+    volatile uint32_t *lsr = (volatile uint32_t *)(UART_BASE + 0x14);
+    while (!(*lsr & (1u << 5))) {
+    }
+    *thr = (uint32_t)(unsigned char)c;
+}
+#else
 static inline void uart_putc(char c) {
     volatile uint32_t *dr = (volatile uint32_t *)(UART_BASE + 0x00);
     volatile uint32_t *fr = (volatile uint32_t *)(UART_BASE + 0x18);
     while (*fr & (1u << 5)) {}
     *dr = (uint32_t)(unsigned char)c;
 }
+#endif
 
 static void uart_puts(const char *s) {
     while (*s) {
@@ -85,8 +97,13 @@ static void uart_puts(const char *s) {
 }
 
 static void uart_flush(void) {
+#ifdef MALUM_UART_8250
+    volatile uint32_t *lsr = (volatile uint32_t *)(UART_BASE + 0x14);
+    for (uint32_t i = 0; i < 1000000u && !(*lsr & (1u << 6)); ++i) { /* TEMT */
+#else
     volatile uint32_t *fr = (volatile uint32_t *)(UART_BASE + 0x18);
     for (uint32_t i = 0; i < 1000000u && (*fr & (1u << 3)); ++i) {
+#endif
         __asm__ volatile("yield");
     }
 }
