@@ -6,6 +6,7 @@ from pathlib import Path
 
 if os.environ.get("MALUM_PROBES_DIR"): sys.path.insert(0, os.environ["MALUM_PROBES_DIR"])
 from appledt import DeviceTree
+from board_bcm2712 import BA_PA, DT_PA, KC_PA, PHYS_BASE, RD_PA, TC_PA, VIRT_BASE  # the packer's layout
 from nvram import NVRAMBootSpec, empty_bank
 
 SRC  = Path(__file__).resolve().parent
@@ -33,14 +34,8 @@ print(f"[BUILD] vma2_el2.bin: {(WORK / 'vma2_el2.bin').stat().st_size} bytes")
 dt = DeviceTree(DT_IN.read_bytes())
 dt.resolve_placeholders()
 
-PHYS_BASE = 0x43004000  # matches VIRT_BASE & 0x1ffffff (0x01004000) for 32 MiB L2 blocks!
 MEM_SIZE  = 0xBC000000  # ~2.93 GiB
-VIRT_BASE = 0xfffffe0007004000
-DT_PA     = 0x48200000
-BA_PA     = 0x48280000
-TC_PA     = 0x48300000
 TC_SZ     = TC_IMG.stat().st_size
-RD_PA     = 0x48400000
 RD_SZ     = RD_IMG.stat().st_size
 TOP_KD    = ((RD_PA + RD_SZ) + 0x3fffff) & ~0x3fffff  # 4 MiB aligned above RAMDisk
 
@@ -113,9 +108,9 @@ cmd = [
     "-m", "4G",
     "-nographic",
     "-kernel", str(WORK / "vma2_el2.bin"),
-    "-device", f"loader,file={KC_IMG},addr=0x43004000,force-raw=on",
-    "-device", f"loader,file={WORK / 'vma2_qemu.dt'},addr=0x48200000,force-raw=on",
-    "-device", f"loader,file={WORK / 'vma2_boot_args.bin'},addr=0x48280000,force-raw=on",
+    "-device", f"loader,file={KC_IMG},addr={KC_PA:#x},force-raw=on",
+    "-device", f"loader,file={WORK / 'vma2_qemu.dt'},addr={DT_PA:#x},force-raw=on",
+    "-device", f"loader,file={WORK / 'vma2_boot_args.bin'},addr={BA_PA:#x},force-raw=on",
     "-device", f"loader,file={TC_IMG},addr={TC_PA:#x},force-raw=on",
     "-device", f"loader,file={RD_IMG},addr={RD_PA:#x},force-raw=on",
 ]
