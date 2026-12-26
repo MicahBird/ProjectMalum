@@ -2,7 +2,7 @@
 
 Experimental. **macOS does not boot on the Orange Pi 5 yet.** This directory covers a bootloader that can be read over
 a 115200 baud serial adapter, a probe that reports what the later stages depend on, and a
-[first kernel image](#kernel-image) that has only run in QEMU.
+[first kernel image](#kernel-image) that boots XNU as far as looking for a root device.
 
 ## Build
 
@@ -41,8 +41,9 @@ and it read back as 0 each time. Don't retry that.
 
 The EL1 shim handles it instead. vma2 already takes SGIs and device interrupts as Group 1, so only the virtual timer
 moves: it is served inside AppleARMGICv3's `ICC_IAR1_EL1` read, and from `sleh_irq` before that driver exists.
-This is tested in QEMU (`boot_vma2_qemu.py --two-security-states`, which reports the same `GICD_CTLR` as the board),
-where the kernel reaches mounting its ramdisk on four cores and hangs without it. It has not run on the board.
+In QEMU (`boot_vma2_qemu.py --two-security-states`, which reports the same `GICD_CTLR` as the board) the kernel reaches
+mounting its ramdisk on four cores, and hangs without this. The [kernel image](#kernel-image) has run with it on the
+board, on one core.
 
 ## Install on the SD card
 
@@ -120,14 +121,14 @@ tftpboot 0x40000000 opi5-kernel.img
 booti 0x40000000 - ${fdtcontroladdr}
 ```
 
-The image must be loaded at `0x40000000`: it is flat, and each part is already at the address it runs from. Expected:
-the EL2 stub's banner, then XNU's log, stopping while it waits for a root device.
+The image must be loaded at `0x40000000`: it is flat, and each part is already at the address it runs from. On the board it
+printed the EL2 stub's banner and XNU's log, and stopped at `Waiting on … IOMedia`, XNU's wait for a root device. That
+run was on the A55, loaded over TFTP.
 
 - Memory is `0x42f04000`–`0xdef04000` (2.4 GiB), below the first range Linux reports as reserved. The rest is unused.
 - The wall clock does not advance: RK3588 has no PL031, so XNU's driver reads a page of zeros.
 - XNU only has a PL011 driver that this platform matches, so `board_rk3588.py` rewrites its init, transmit-ready and
-  receive-ready routines for the 8250. U-Boot's line settings stay. QEMU has no 8250 there: these three patches have
-  **not run** anywhere.
+  receive-ready routines for the 8250. U-Boot's line settings stay. Transmit has run on the board; receive has not.
 
 `--qemu-virt` packs the same layout for QEMU's `virt` machine, without the serial patches. That image boots XNU on an
 emulated A55, with one or two GIC security states, up to the wait for a root device (with two, after the test-only
