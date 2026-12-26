@@ -165,6 +165,18 @@ class TestAppleUsbHost(unittest.TestCase):
 
 
 class TestAppleUsbPatches(unittest.TestCase):
+    def test_retarget_slot(self) -> None:
+        old, new = patches.VIRT_BASE + 0x1000, patches.VIRT_BASE + 0x2000
+        arm64e = patches.gen_vma2_kpi.DYLD_CHAINED_PTR_ARM64E_KERNEL
+        decode = patches.gen_vma2_kpi.decode_chained_ptr
+        self.assertEqual(patches.retarget_slot(old, arm64e, new), new)  # already a plain address
+        for value in (0x0010000000001000, 0x8011000000001000):  # a rebase and an auth rebase, each with `next`
+            slot = patches.retarget_slot(value, arm64e, new)
+            self.assertEqual(decode(slot, arm64e), new)
+            self.assertEqual(slot, value - 0x1000 + 0x2000)
+        with self.assertRaises(RuntimeError):
+            patches.retarget_slot(0x4000000000000001, arm64e, new)  # a bind, which a kernelcache has none of
+
     def test_branch_encoding(self) -> None:
         for pc, target in ((0x1000, 0x2000), (0x8000000, 0x10), (0x10, 0x7FFFFFC)):
             self.assertEqual(patches.b_target(pc, patches.enc_b(pc, target)), target)

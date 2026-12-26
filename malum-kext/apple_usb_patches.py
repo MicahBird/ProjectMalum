@@ -9,6 +9,8 @@ from __future__ import annotations
 import struct
 from dataclasses import dataclass
 
+import gen_vma2_kpi
+
 VIRT_BASE = 0xfffffe0007004000
 LC_SEGMENT_64 = 0x19
 LC_FILESET_ENTRY = 0x80000035
@@ -182,6 +184,21 @@ def _segment_got_slots(kc: bytes | bytearray, header: int) -> list[int]:
     return slots
 
 
+def retarget_slot(value: int, fmt: int | None, va: int) -> int:
+    """A GOT slot's value pointing at va. A chained fixup keeps everything but its target, so that the chain XNU
+    walks at boot stays linked; a slot that holds a plain address gets the plain address."""
+    if fmt is None or (value >> 40) == 0xFFFFFE:
+        return va
+    offset = va - VIRT_BASE
+    if fmt == gen_vma2_kpi.DYLD_CHAINED_PTR_64_KERNEL_CACHE:
+        mask = 0x3FFFFFFF
+    else:  # ARM64E_KERNEL: an auth rebase (bit 63) has a 32-bit target, a plain one 43 bits
+        mask = 0xFFFFFFFF if value >> 63 else (1 << 43) - 1
+    if value >> 62 & 1 or not 0 <= offset <= mask:
+        raise RuntimeError(f"cannot point chained slot {value:#018x} at {va:#x}")
+    return (value & ~mask) | offset
+
+
 def check_iodmacommand_layout(kc: bytes, set_spec: int, prepare: int) -> None:
     """The prepare/complete hooks read fOutSeg at +80; prove this kernelcache stores and reads it there."""
     spec_words = {u32(kc, set_spec + i) for i in range(0, 0x400, 4)}
@@ -228,13 +245,16 @@ def apply(kc: bytearray, ref: bytes, syms: dict[str, int], set_spec: int, kext_s
         struct.pack_into("<I", kc, site - VIRT_BASE, enc_b(site, hook))
         log.append(f"b  {site:#x} -> {p.hook}")
 
+    fmt = gen_vma2_kpi.chained_pointer_format(ref)
     for p in GOT_PATCHES:
         want, wrapper = syms[p.imported], kext_syms[p.wrapper]
         hits = [s for s in got_slots(kc, p.bundle)
-                if struct.unpack_from("<Q", kc, s - VIRT_BASE)[0] in (want, wrapper)]
+                if gen_vma2_kpi.decode_chained_ptr(struct.unpack_from("<Q", kc, s - VIRT_BASE)[0], fmt)
+                in (want, wrapper)]
         if len(hits) != 1:
             raise RuntimeError(f"{p.bundle}: expected one GOT slot for {p.imported}, found {len(hits)}")
-        struct.pack_into("<Q", kc, hits[0] - VIRT_BASE, wrapper)
+        value = struct.unpack_from("<Q", kc, hits[0] - VIRT_BASE)[0]
+        struct.pack_into("<Q", kc, hits[0] - VIRT_BASE, retarget_slot(value, fmt, wrapper))
         log.append(f"got {hits[0]:#x} {p.bundle} -> {p.wrapper}")
     log.extend(widen_barriers(kc, syms))
     return log
