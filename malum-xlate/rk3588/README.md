@@ -145,10 +145,11 @@ There is no network, USB or display driver yet, so nothing can log in. `mobileac
 
 ## NVRAM
 
-The same kext step adds the Pi's NVRAM controller, which `mobileactivationd` needs, and its copy on the startup disk
-(`PI5NVRAM.BIN` on the installer's boot partition). This board has no halt hook yet, so only what the 5 s save thread
-has written survives a power cut or restart. In QEMU the controller registers and macOS uses it; not yet run on the
-board.
+The same kext step adds the Pi's NVRAM controller, which `mobileactivationd` needs. On the board it registered and
+`mobileactivationd` stopped crashing. Variables last until the next restart unless the startup disk's boot partition
+has `PI5NVRAM.BIN`, which [`malum-install` doesn't create](../../docs/INSTALL.md#nvram). Saving to that file has not
+been run on this board, and this board has no halt hook yet, so only what the 5 s save thread has written would
+survive a restart.
 
 ## Kernel image
 
