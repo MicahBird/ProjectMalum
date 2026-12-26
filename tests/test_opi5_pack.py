@@ -71,7 +71,7 @@ def template() -> appledt.DeviceTree:
     cpus = named("cpus", kids=[named(f"cpu{i}", prop("state", b"waiting\0")) for i in range(10)])
     return appledt.DeviceTree(named("device-tree", prop("clock-frequency", bytes(4)), kids=[
         arm_io, cpus, named("product", prop("product-name", b"x\0"), prop("product-description", b"x\0")),
-        named("port-virtual-1")]))
+        named("chosen", kids=[named("memory-map")]), named("memory", reg), named("port-virtual-1")]))
 
 
 class DeviceTreeEdits(unittest.TestCase):
@@ -109,6 +109,21 @@ class DeviceTreeEdits(unittest.TestCase):
             self.assertEqual(dt.get(cpu, "state"), b"running\0" if i == 0 else b"waiting\0")
         for gone in ("/device-tree/arm-io/gfx", "/device-tree/arm-io/pvpanic", "/device-tree/port-virtual-1"):
             self.assertNotIn(gone, dt.nodes)
+
+
+class RootFromDisk(unittest.TestCase):
+    def built(self, root_system):
+        blob = pack_opi5.build_device_tree(template().serialize(), rk.RK3588, 0x100, root_system=root_system)
+        return appledt.DeviceTree(blob)
+
+    def test_the_system_volume_is_matched_only_when_asked(self):
+        chosen = "/device-tree/chosen"
+        self.assertEqual(self.built(True).get(chosen, "root-matching"), pack_opi5.ROOT_MATCH_SYSTEM)
+        self.assertNotIn("root-matching", self.built(False).nodes[chosen])
+
+    def test_a_disk_and_a_ramdisk_root_exclude_each_other(self):
+        with self.assertRaisesRegex(ValueError, "either the ramdisk or the installed system"):
+            pack_opi5.pack(b"", b"", b"", b"", rk.RK3588, "", ramdisk=b"x", root_system=True)
 
 
 class Layout(unittest.TestCase):

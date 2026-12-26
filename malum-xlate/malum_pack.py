@@ -27,6 +27,7 @@ from board_bcm2712 import (CONSOLE_UART_PA, BA_PA, DT_PA, EL2_PA, INITRD_STAGE_P
 import clang_tools
 import elflink
 import radio_firmware
+import trustcache
 from build_armstub import NOTICES, STUB, verify_boot_files
 from nvram import NVRAMBootSpec, empty_bank
 from radio_firmware import WIFI_FW_PA, align64, load_bluetooth_hcd, load_wifi_firmware
@@ -355,39 +356,23 @@ def main():
         versions = [struct.unpack_from("<I", m, 0)[0] if len(m) >= 24 else None for m in mods]
         print(f"[PI5-M27] TrustCache module versions: {versions}")
         if all(v in (1, 2) for v in versions):
-            by_hash = {}
-            base_uuid = mods[0][4:20]
-            for m, ver in zip(mods, versions):
-                cnt = struct.unpack_from("<I", m, 20)[0]
-                esz = 24 if ver == 2 else 22  # v1 entry: cdhash[20], hash_type, flags
-                assert len(m) == 24 + cnt * esz, f"Unexpected TCv{ver} size {len(m)} for {cnt} entries"
-                for i in range(cnt):
-                    ent = m[24 + i * esz : 24 + (i + 1) * esz]
-                    cdhash = ent[:20]
-                    if cdhash not in by_hash:
-                        # Clear constraint_category (byte 22) so unsealed Macintosh HD binaries
-                        # never hit AMFI Launch Constraint Violations while keeping platform trust.
-                        by_hash[cdhash] = ent[:22] + b"\x00\x00"
+            added = []
             if args.extra_bins:
                 for bp in [Path(x.strip()) for x in args.extra_bins.split(",") if x.strip()]:
                     for cdh in _macho_cdhashes(bp):
-                        # TrustCache v2 entry: 20B cdhash + hash_type(2=SHA256) + flags(0) + constraint(0) + pad(0)
-                        by_hash[cdh] = cdh + bytes([2, 0, 0, 0])
+                        added.append(cdh)
                         print(f"[PI5-M27] Added TrustCache CDHash for {bp.name}: {cdh.hex()}")
             if args.extra_cdhashes:
                 for hx in [x.strip() for x in args.extra_cdhashes.split(",") if x.strip()]:
                     cdh = bytes.fromhex(hx)
-                    assert len(cdh) == 20, f"Invalid 20-byte CDHash hex: {hx}"
-                    by_hash[cdh] = cdh + bytes([2, 0, 0, 0])
+                    added.append(cdh)
                     print(f"[PI5-M27] Added raw TrustCache CDHash: {cdh.hex()}")
             # Spare entries that an add-on's installer swaps for its own hashes (addon_slot.h).
-            for i in range(32):
-                cdh = b"ADDON SPARE HASH" + struct.pack(">I", i)
-                by_hash[cdh] = cdh + bytes([2, 0, 0, 0])
-            sorted_entries = [by_hash[k] for k in sorted(by_hash.keys())]
-            merged = struct.pack("<I", 2) + base_uuid + struct.pack("<I", len(sorted_entries)) + b"".join(sorted_entries)
+            added += [b"ADDON SPARE HASH" + struct.pack(">I", i) for i in range(32)]
+            merged = trustcache.merge(mods, added)
             tc_blob = struct.pack("<II", 1, 8) + merged
-            print(f"[PI5-M27] Merged {len(mods)} TrustCache files -> 1 module ({len(sorted_entries):,} entries, {len(tc_blob):,} B)")
+            entries = struct.unpack_from("<I", merged, 20)[0]
+            print(f"[PI5-M27] Merged {len(mods)} TrustCache files -> 1 module ({entries:,} entries, {len(tc_blob):,} B)")
         else:
             hdr_sz = 4 + 4 * len(mods)
             offs = []

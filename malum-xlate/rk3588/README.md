@@ -125,6 +125,19 @@ On the board, with a 256 GB DRAM-less drive (1987:5019), the driver came up at G
 buffer and SMART, macOS listed the drive as `disk0`, and the restore environment reached `enable_usb` as before. The
 drive was blank, so no file system has been read or written through the driver on this board.
 
+## Root from the NVMe drive (not yet run on the board)
+
+`--root-system` makes a kernel that roots from the System volume of an installed macOS on the drive. It needs the
+NVMe step above and all of the IPSW's trust caches:
+
+```sh
+python3 malum-xlate/pack_opi5.py --root-system --trustcache build/macos27-rootfs/*.trustcache \
+  --out build/work/opi5-root.img
+```
+
+The disk itself is the image `malum-install --out` builds on a Mac, written to the drive with `dd`. Its boot
+partition and account setup are the Pi's; only the APFS volumes are of use here.
+
 ## Kernel image
 
 `pack_opi5.py` packs XNU for all eight cores, with no drivers unless the NVMe step above ran, optionally with the IPSW's restore ramdisk. `--cpus N`

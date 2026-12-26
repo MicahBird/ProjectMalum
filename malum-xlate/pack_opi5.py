@@ -5,8 +5,9 @@ The image is flat: every part sits at its final physical address relative to the
 nothing is copied at boot. At U-Boot's prompt:
     tftpboot 0x40000000 opi5-kernel.img
     booti 0x40000000 - ${fdtcontroladdr}
-It holds no drivers. With --ramdisk, XNU roots from the IPSW's restore ramdisk and runs its launchd;
-without it, XNU waits for a root device.
+With --ramdisk, XNU roots from the IPSW's restore ramdisk and runs its launchd. With --root-system, it roots
+from the System volume of an installed disk, which needs the NVMe driver in the kernel (build_malum_kext.py
+--board rk3588) and every trust cache of the IPSW. With neither, it waits for a root device.
 """
 from __future__ import annotations
 
@@ -18,10 +19,12 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import trustcache
 from appledt import DeviceTree
 from board_bcm2712 import BA_PA, DT_PA, EL2_PA, KC_PA, PHYS_BASE, RD_PA, TC_PA, VIRT_BASE  # the EL2 stub's layout
 from board_rk3588 import QEMU_VIRT, RK3588, Board, describe_machine, patch_kernel
 from extract_ipsw import apfs_from_disk, unwrap_im4p
+from malum_pack import ROOT_MATCH_SYSTEM, drop_product_util
 from nvram import NVRAMBootSpec, empty_bank
 
 SRC = Path(__file__).resolve().parent
@@ -46,7 +49,8 @@ def build_el2(board: Board) -> bytes:
         return raw.read_bytes()
 
 
-def build_device_tree(template: bytes, board: Board, trustcache_size: int, ramdisk_size: int = 0) -> bytes:
+def build_device_tree(template: bytes, board: Board, trustcache_size: int, ramdisk_size: int = 0,
+                      root_system: bool = False) -> bytes:
     dt = DeviceTree(template)
     dt.resolve_placeholders()
     describe_machine(dt, board)
@@ -57,6 +61,13 @@ def build_device_tree(template: bytes, board: Board, trustcache_size: int, ramdi
     dt.put(chosen, "random-seed", os.urandom(256))
     dt.put(chosen, "protected-data-access", bytes(4))
     dt.put(chosen, "sepfw-load-at-boot", bytes(4))
+    # No SEP and no iBoot System Container, as malum_pack.py has it for the Pi.
+    dt.nodes.get("/device-tree/defaults", {}).pop("has-xart", None)
+    dt.nodes.get("/device-tree/defaults", {}).pop("force-sep-nonce", None)
+    dt.nodes.get("/device-tree/filesystems-props", {}).pop("isc_size", None)
+    drop_product_util(dt)
+    if root_system:  # preferred over rd=, since APFS container numbers vary between boots
+        dt.put(chosen, "root-matching", ROOT_MATCH_SYSTEM)
     bank = empty_bank(NVRAMBootSpec(format="chrp-v2", bank_size=0x4000, bank_count=1, common_end=0x2000))
     dt.put(chosen, "nvram-proxy-data", bank)
     for name, value in (("bank-size", 0x4000), ("bank-count", 1), ("current-bank", 0), ("total-size", 0x4000)):
@@ -106,7 +117,9 @@ def layout(parts: dict[int, bytes]) -> bytes:
 
 
 def pack(kernel: bytes, template: bytes, trustcache: bytes, el2: bytes, board: Board, cmdline: str,
-         ramdisk: bytes | None = None) -> bytes:
+         ramdisk: bytes | None = None, root_system: bool = False) -> bytes:
+    if root_system and ramdisk is not None:
+        raise ValueError("the root is either the ramdisk or the installed system")
     kc = bytearray(kernel)
     patch_kernel(kc, KERNEL_VB, board)
     if trustcache[:1] == b"0":  # IM4P
@@ -115,9 +128,11 @@ def pack(kernel: bytes, template: bytes, trustcache: bytes, el2: bytes, board: B
     container = apfs_from_disk(ramdisk) if ramdisk is not None else b""
     if container:
         cmdline += " rd=md0"
+    if root_system:
+        cmdline += " fips_mode=4"  # skips corecrypto's userspace self-test, as the Pi's installer does
     if board.driver_args:
         cmdline += " " + board.driver_args
-    dt = build_device_tree(template, board, len(tc), len(container))
+    dt = build_device_tree(template, board, len(tc), len(container), root_system)
     parts = {EL2_PA: el2, TC_PA: tc, KC_PA: bytes(kc), DT_PA: dt,
              BA_PA: build_boot_args(board, len(dt), cmdline, len(container))}
     if container:
@@ -131,7 +146,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--kernel", type=Path, default=WORK / "vma2_arm64_e.img")
     ap.add_argument("--device-tree", type=Path, default=DOWNLOADS / "DeviceTree.vma2macosap.bin")
-    ap.add_argument("--trustcache", type=Path, required=True, help="a TrustCache from the IPSW, raw or IM4P")
+    ap.add_argument("--trustcache", type=Path, required=True, nargs="+",
+                    help="TrustCache files from the IPSW, raw or IM4P; several are merged into one")
+    ap.add_argument("--root-system", action="store_true", help="root from an installed disk's System volume")
     ap.add_argument("--ramdisk", type=Path, help="the IPSW's restore ramdisk, as extract_ipsw.py --ramdisk writes it")
     ap.add_argument("--cpus", type=int, help="use only the first N cores (default: all of the board's)")
     ap.add_argument("--boot-args", default=BOOT_ARGS)
@@ -143,8 +160,11 @@ def main() -> None:
         if not 1 <= args.cpus <= len(board.cpus):
             ap.error(f"--cpus takes 1 to {len(board.cpus)}")
         board = dataclasses.replace(board, cpus=board.cpus[:args.cpus])
-    image = pack(args.kernel.read_bytes(), args.device_tree.read_bytes(), args.trustcache.read_bytes(),
-                 build_el2(board), board, args.boot_args, args.ramdisk.read_bytes() if args.ramdisk else None)
+    caches = [path.read_bytes() for path in args.trustcache]
+    if len(caches) > 1:
+        caches = [trustcache.merge([unwrap_im4p(data) if data[:1] == b"0" else data for data in caches])]
+    image = pack(args.kernel.read_bytes(), args.device_tree.read_bytes(), caches[0], build_el2(board), board,
+                 args.boot_args, args.ramdisk.read_bytes() if args.ramdisk else None, args.root_system)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     partial = args.out.with_name(args.out.name + ".tmp")
     partial.write_bytes(image)
