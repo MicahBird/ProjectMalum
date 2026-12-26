@@ -163,6 +163,13 @@ On the board the link came up at 1000 Mbps full duplex, macOS took an address by
 cores and the drive's volumes visible. No frame was dropped in that short session. Throughput, data integrity under
 load and replugging the cable have not been tested.
 
+Copying 512 MB over SSH in that state gave only 2.7 MB/s to the board and 5 MB/s from it, with the data intact, and
+the MAC's status showed that it had run out of receive buffers. The driver has since got a longer ring and a
+real-time worker thread; the speed with them has not been measured.
+
+A load test of eight processes hashing in loops had not finished when it was given up, so sustained load on all
+cores has not passed. Why is not known yet.
+
 SSH needs an image built with `malum-install ... --ssh-key <public key>`.
 
 ## Kernel image

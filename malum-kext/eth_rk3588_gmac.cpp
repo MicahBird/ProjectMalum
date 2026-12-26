@@ -25,7 +25,7 @@ using namespace malum::gmac;
 constexpr uint64_t kFdtHandoff = 0x4007f000ULL;
 constexpr uint64_t kRamEnd = 0xdef04000ULL;
 
-constexpr uint32_t kRxCount = 256u;
+constexpr uint32_t kRxCount = 1024u; /* 12 ms of full-sized frames at 1 Gbps */
 constexpr uint32_t kTxCount = 128u;
 constexpr uint32_t kBatch = 64u;
 
@@ -39,7 +39,7 @@ struct Driver {
     Link link;
     uint8_t mac_address[6];
     bool running, online, promiscuous;
-    uint64_t rx_frames, rx_dropped, tx_frames, tx_dropped;
+    uint64_t rx_frames, rx_dropped, rx_starved, tx_frames, tx_dropped;
 };
 Driver *g;
 
@@ -358,9 +358,19 @@ errno_t ioctl(ifnet_t ifp, unsigned long command, void *data) noexcept {
     }
 }
 
+/* The MAC ran out of receive buffers since the last look, and dropped whatever arrived meanwhile. */
+void note_starvation() noexcept {
+    if (!(g->mac.rd32(kChStatus) & kRxStarved)) return;
+    g->mac.wr32(kChStatus, kRxStarved); /* write one to clear */
+    ++g->rx_starved;
+}
+
 void worker(void *) {
+    /* A 1 ms sleep must not stretch: the ring fills meanwhile. The Pi's driver does the same. */
+    if (make_current_thread_realtime(2000u, 500u) != 0) klog("[RK-GMAC] no real-time policy\n");
     uint64_t next_link_us = 0u, next_report_us = 0u, reported = 0u;
     for (;;) {
+        note_starvation();
         const uint32_t received = receive();
         const uint64_t now = now_usec();
         if (now >= next_link_us) {
@@ -371,11 +381,11 @@ void worker(void *) {
         if (now >= next_report_us && g->rx_frames + g->tx_frames != reported) {
             reported = g->rx_frames + g->tx_frames;
             next_report_us = now + 30000000u;
-            klog("[RK-GMAC] rx %llu (%llu dropped), tx %llu (%llu dropped), DMA status 0x%08x\n",
-                 static_cast<unsigned long long>(g->rx_frames),
-                 static_cast<unsigned long long>(g->rx_dropped),
-                 static_cast<unsigned long long>(g->tx_frames),
-                 static_cast<unsigned long long>(g->tx_dropped), g->mac.rd32(kChStatus));
+            klog(
+                "[RK-GMAC] rx %llu (%llu dropped, %llu times out of buffers), tx %llu (%llu dropped)\n",
+                static_cast<unsigned long long>(g->rx_frames), static_cast<unsigned long long>(g->rx_dropped),
+                static_cast<unsigned long long>(g->rx_starved), static_cast<unsigned long long>(g->tx_frames),
+                static_cast<unsigned long long>(g->tx_dropped));
         }
         if (received < kBatch) kpi_IOSleep(1u);
     }

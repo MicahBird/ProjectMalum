@@ -39,7 +39,8 @@ inline constexpr uint32_t kDmaMode = 0x1000u, kSysBus = 0x1004u, kChControl = 0x
                           kTxRingLength = 0x112cu, kRxRingLength = 0x1130u, kIntEnable = 0x1134u,
                           kChStatus = 0x1160u;
 inline constexpr uint32_t kDmaSoftReset = 1u << 0;
-inline constexpr uint32_t kStart = 1u << 0; /* ST in TxControl, SR in RxControl */
+inline constexpr uint32_t kRxStarved = 1u << 7; /* RBU in ChStatus */
+inline constexpr uint32_t kStart = 1u << 0;     /* ST in TxControl, SR in RxControl */
 inline constexpr uint32_t kTxSecondFrame = 1u << 4;
 inline constexpr uint32_t kPblTimes8 = 1u << 16;
 /* Two outstanding reads, bursts of 4, 8 and 16 beats, as U-Boot sets it. */
