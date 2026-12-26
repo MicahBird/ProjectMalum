@@ -228,10 +228,14 @@ whole; load the parts at their addresses.
 
 ## USB
 
-Experimental, and not yet run on a board. Malum's own xHCI driver (`malum-kext/xhci_rp1.cpp`, as on the Pi 5) drives
+Experimental. Malum's own xHCI driver (`malum-kext/xhci_rp1.cpp`, as on the Pi 5) drives
 one DWC3 controller: the USB 2.0 port beside the Ethernet jack, which shares it with the Type-C port. Low-speed devices
 in the blue port go to EHCI/OHCI, which nothing here drives. `xhci_board_rk3588.cpp` has the board's part. USB disks are
 published after the root volume is found.
+
+On a board, booted from NVMe, a low-speed keyboard (Lite-On `04ca:004b`) enumerated, both its HID interfaces were
+opened by macOS's HID event driver, and its key reports arrived without transfer errors. Unplugging and replugging,
+hubs, mice and USB disks have not been tried.
 
 Apple's USB stack (`--apple-usb`) can't drive this controller: it has one interrupter, and Apple's driver gave up
 on a board, asking for three.
