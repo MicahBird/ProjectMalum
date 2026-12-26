@@ -113,13 +113,17 @@ normally `booti`, running for `<seconds>`. Power on or reset the board when it a
 `my_logs/<test-name>/screenlog.0`; the script's header lists the other settings. `my_logs/` is not committed, because
 the commands and logs hold local addresses.
 
-## NVMe (not yet run on the board)
+## NVMe
 
 `build_malum_kext.py --board rk3588` adds the NVMe driver to `vma2_arm64_e.img`; run it after step 2 and before
 `pack_opi5.py`, which passes `malum_rk3588=1`. The driver is the Pi 5's (`nvme_bcm2712.cpp`) with
 `nvme_port_rk3588.hpp` for this board's PCIe controller. It takes over the link and addresses U-Boot set up, so
 U-Boot must run `pci enum` before `booti`; without it the driver reports the link down and leaves the controller
 alone. Completions are polled, and a drive can't be chosen as the root device yet.
+
+On the board, with a 256 GB DRAM-less drive (1987:5019), the driver came up at Gen2 x1 with a 64 MiB host memory
+buffer and SMART, macOS listed the drive as `disk0`, and the restore environment reached `enable_usb` as before. The
+drive was blank, so no file system has been read or written through the driver on this board.
 
 ## Kernel image
 
