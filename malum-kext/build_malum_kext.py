@@ -136,7 +136,7 @@ SOURCES = [
     "malum_pi5_entry.cpp",
 ]
 
-# The Orange Pi 5 kext so far: NVMe and NVRAM. It hooks bsd_init only; no halt or hv_vmm_present patch.
+# The Orange Pi 5 kext so far: NVMe, NVRAM and Ethernet. It hooks bsd_init only; no halt or hv_vmm_present patch.
 RK3588_SOURCES = [
     "nvme_bcm2712.cpp",  # the protocol is the same; nvme_port_rk3588.hpp holds the board's part
     "nvme_smart_uc.cpp",
@@ -144,6 +144,8 @@ RK3588_SOURCES = [
     "nvram_persist.cpp",
     "nvram_store.cpp",
     "apple_block_raw.cpp",
+    "eth_registry.cpp",  # the IOEthernetInterface object macOS looks for, shared with the Pi
+    "eth_rk3588_gmac.cpp",
     "trap_census.cpp",  # defines the words the EL1 shim reads at the start of the RW region
     "osmetaclass_lock.cpp",
     "kext_runtime.cpp",

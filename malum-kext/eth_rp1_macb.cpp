@@ -17,6 +17,7 @@
 
 #include "eth_rp1_macb.hpp"
 #include "boot_device.hpp"
+#include "bsd_net.hpp"
 #include "eth_gso.hpp"
 #include "eth_tx.hpp"
 #include "link_state.hpp"
@@ -132,18 +133,6 @@ inline constexpr uint32_t kRp1BankStride = 0x4000u;
 inline constexpr uint32_t kPhyResetBank = 1u; /* GPIO 28..33 live in bank 1 */
 inline constexpr uint32_t kPhyResetIdx = 4u;  /* GPIO 32 - 28 */
 
-/* Darwin BSD networking constants (verified against xnu-11215.1.10) */
-inline constexpr uint32_t kIftEther          = 6u;
-inline constexpr uint32_t kIfnetFamilyEther  = 2u;
-inline constexpr uint32_t kDltEn10mb         = 1u;
-inline constexpr uint8_t  kAfLink            = 18u;
-inline constexpr uint16_t kIffUp             = 0x0001u;
-inline constexpr uint16_t kIffBroadcast      = 0x0002u;
-inline constexpr uint16_t kIffRunning        = 0x0040u;
-inline constexpr uint16_t kIffPromisc        = 0x0100u;
-inline constexpr uint16_t kIffSimplex        = 0x0800u;
-inline constexpr uint16_t kIffMulticast      = 0x8000u;
-inline constexpr uint32_t kMbufDontWait      = 1u;
 inline constexpr uint32_t kIfnetCsumIp       = 0x00000001u;
 inline constexpr uint32_t kIfnetCsumTcp      = 0x00000002u;
 inline constexpr uint32_t kIfnetCsumUdp      = 0x00000004u;
@@ -161,52 +150,6 @@ inline constexpr uint32_t kMbufCsumIpGood    = 0x0200u;
 inline constexpr uint32_t kMbufCsumDidData   = 0x0400u;
 inline constexpr uint32_t kMbufCsumPseudoHdr = 0x0800u;
 
-/* Darwin ARM64 SIOC* ioctl codes */
-inline constexpr unsigned long kSiocSifFlags   = 0x80206910UL; /* _IOW('i', 16, ifreq[32]) */
-inline constexpr unsigned long kSiocAddMulti   = 0x80206931UL; /* _IOW('i', 49, ifreq[32]) */
-inline constexpr unsigned long kSiocDelMulti   = 0x80206932UL; /* _IOW('i', 50, ifreq[32]) */
-inline constexpr unsigned long kSiocSifMtu     = 0x80206934UL; /* _IOW('i', 52, ifreq[32]) */
-inline constexpr unsigned long kSiocSifMedia   = 0xc0206937UL; /* _IOWR('i', 55, ifreq[32]) */
-inline constexpr unsigned long kSiocGifMedia64 = 0xc0306938UL; /* _IOWR('i', 56, ifmediareq[48]) */
-inline constexpr unsigned long kSiocGifMedia32 = 0xc0286938UL; /* _IOWR('i', 56, ifmediareq[40]) */
-inline constexpr unsigned long kSiocGifXMedia64= 0xc0306948UL; /* _IOWR('i', 72, ifmediareq[48]) */
-inline constexpr unsigned long kSiocSifLladdr  = 0x8020693cUL; /* _IOW('i', 60, ifreq[32]) */
-
-/* IFM media bits */
-inline constexpr int kIfmEther   = 0x00000020;
-inline constexpr int kIfmAuto    = 0;
-inline constexpr int kIfm10T     = 3;
-inline constexpr int kIfm100Tx   = 6;
-inline constexpr int kIfm1000T   = 16;
-inline constexpr int kIfmFdx     = 0x00100000;
-inline constexpr int kIfmHdx     = 0x00200000;
-inline constexpr int kIfmFlow    = 0x00400000;
-inline constexpr int kIfmAvalid  = 0x00000001;
-inline constexpr int kIfmActive  = 0x00000002;
-
-struct IfMediaReq64 {
-    char ifm_name[16];
-    int ifm_current;
-    int ifm_mask;
-    int ifm_status;
-    int ifm_active;
-    int ifm_count;
-    int _pad;
-    int *ifm_ulist;
-};
-
-struct IfReqMtu {
-    char ifr_name[16];
-    int ifr_mtu;
-};
-
-struct IfReqLladdr {
-    char ifr_name[16];
-    uint8_t sa_len;
-    uint8_t sa_family;
-    uint8_t sa_data[14];
-};
-
 /* Cadence GEM 64-bit DMA descriptor (16 bytes when ADDR64=1, PTP_EXT=0) */
 struct alignas(16) GemDesc64 {
     volatile uint32_t addr;
@@ -221,14 +164,6 @@ static_assert(eth_tx::kTxLinSlots * eth_tx::kTxLinSlotSize <= kHostPageSize,
               "TX bounce pool must fit in one 16 KiB page");
 static_assert(eth_tx::kTxMaxFrameLen <= eth_tx::kTxLinSlotSize,
               "TX bounce slot must hold a maximum Ethernet frame");
-
-/* kern_event_msg with net_event_data, for ifnet_event() */
-struct LinkEvent {
-    uint32_t total_size, vendor, event_class, subclass, id, code;
-    uint32_t family, unit;
-    char name[16];
-};
-inline constexpr uint32_t kEvLinkOff = 12u, kEvLinkOn = 13u;
 
 struct TxSlotMeta {
     mbuf_t mbuf;

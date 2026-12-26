@@ -22,7 +22,7 @@ from pathlib import Path
 import trustcache
 from appledt import DeviceTree
 from board_bcm2712 import BA_PA, DT_PA, EL2_PA, KC_PA, PHYS_BASE, RD_PA, TC_PA, VIRT_BASE  # the EL2 stub's layout
-from board_rk3588 import QEMU_VIRT, RK3588, Board, describe_machine, patch_kernel
+from board_rk3588 import FDT_HANDOFF_PA, QEMU_VIRT, RK3588, Board, describe_machine, patch_kernel
 from extract_ipsw import apfs_from_disk, unwrap_im4p
 from malum_pack import ROOT_MATCH_SYSTEM, drop_product_util
 from nvram import NVRAMBootSpec, empty_bank
@@ -41,6 +41,7 @@ def build_el2(board: Board) -> bytes:
         elf, raw = Path(temp) / "el2.elf", Path(temp) / "el2.bin"
         subprocess.run(["aarch64-linux-gnu-gcc", "-ffreestanding", "-nostdlib", "-Os", "-Wall", "-Wextra", "-Werror",
                         "-mcpu=cortex-a76", "-mgeneral-regs-only", "-mstrict-align",
+                        f"-DMALUM_FDT_HANDOFF={FDT_HANDOFF_PA:#x}",
                         *(["-DMALUM_UART_8250"] if board.uart_is_8250 else []),
                         *(["-DMALUM_CPU_AFF1"] if board.cores_in_aff1 else []),
                         "-Wl,--build-id=none", "-Wl,-T," + str(SRC / "malum_el2.ld"),

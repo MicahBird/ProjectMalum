@@ -1,6 +1,7 @@
 /* Orange Pi 5 (RK3588S) entry point for macOS 27.2.1 (vma2), hooked at bsd_init's call to _IOFindBSDRoot like
  * malum_pi5_entry.cpp. Does nothing without boot-arg malum_rk3588=1, which pack_opi5.py adds for the board. */
 
+#include "eth_rp1_macb.hpp" /* the Ethernet interface both boards implement */
 #include "nvme_bcm2712.hpp"
 #include "nvram_controller.hpp"
 #include "trap_census.hpp"
@@ -20,6 +21,9 @@ extern "C" int malum_pi5_before_find_bsd_root(char *rootName, unsigned int rootN
             const bool nvme = malum::nvme::register_nvme();
             malum::klog("[MALUM-RK3588] NVMe %s\n", nvme ? "online" : "unavailable");
             malum::nvram::register_controller();
+            malum::eth::register_timesync_ethernet_stub();
+            const bool ethernet = malum::eth::register_ethernet();
+            malum::klog("[MALUM-RK3588] Ethernet %s\n", ethernet ? "online" : "unavailable");
         }
     }
     const int status = kpi_IOFindBSDRoot(rootName, rootNameSize, rootDev, flags);

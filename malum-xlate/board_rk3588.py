@@ -27,6 +27,9 @@ class Board:
 # GIC-600 and UART2 as in the board's own DeviceTree. MMIO starts at 0xf0000000, so memory stops short of it; the
 # rest of the board's RAM is not used yet. RK3588 has no PL031: XNU's driver is pointed at a page of zeros below
 # dram-base that the image carries, so wall-clock time does not advance.
+# Where the EL2 stub saves U-Boot's x0, its device tree: the free page above the boot core's stack, below XNU's RAM.
+FDT_HANDOFF_PA = 0x4007f000
+
 RK3588 = Board(uart_pa=0xfeb50000, uart_is_8250=True, mmio_pa=0xf0000000, mmio_size=0x10000000,
                gicd_pa=0xfe600000, gicr_pa=0xfe680000, gicr_size=0x100000,
                its_pa=0xfe640000,

@@ -151,6 +151,16 @@ has `PI5NVRAM.BIN`, which [`malum-install` doesn't create](../../docs/INSTALL.md
 been run on this board, and this board has no halt hook yet, so only what the 5 s save thread has written would
 survive a restart.
 
+## Ethernet
+
+The same kext step adds a driver for the board's MAC (`eth_rk3588_gmac.cpp`). It relies on U-Boot having used the
+network before `booti`: pins, clock sources, RGMII delays and the PHY's negotiation are U-Boot's, and the driver
+only releases the MAC from the reset U-Boot leaves it in. The MAC address is the one U-Boot puts in its device tree;
+the EL2 stub saves that tree's address for the kext. It is polled, copies every frame and offers macOS no offloads,
+so it is far from the port's full speed. Not yet run on the board.
+
+SSH needs an image built with `malum-install ... --ssh-key <public key>`.
+
 ## Kernel image
 
 `pack_opi5.py` packs XNU for all eight cores, with no drivers unless the NVMe step above ran, optionally with the IPSW's restore ramdisk. `--cpus N`

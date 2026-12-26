@@ -2,6 +2,9 @@
 .section .text.boot, "ax"
 .global _start
 _start:
+#ifdef MALUM_FDT_HANDOFF
+    mov x9, x0 /* the device tree U-Boot passes to the kernel */
+#endif
     mrs x10, mpidr_el1
 #ifdef MALUM_CPU_AFF1
     ubfx x10, x10, #8, #8 /* see MAX_CPUS in malum_el2.c */
@@ -28,6 +31,11 @@ _start:
     b 0b
 
 1:
+#ifdef MALUM_FDT_HANDOFF
+    /* For the kext, which takes the board's MAC address from that tree (eth_rk3588_gmac.cpp). */
+    ldr x0, =MALUM_FDT_HANDOFF
+    str x9, [x0]
+#endif
     /* Zero .bss explicitly on CPU0 before entering C */
     adrp x0, __bss_start
     add  x0, x0, :lo12:__bss_start
