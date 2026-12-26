@@ -125,6 +125,17 @@ static void uart_hex(uint64_t v) {
     for (int i = 60; i >= 0; i -= 4) uart_putc(h[(v >> i) & 0xf]);
 }
 
+#ifdef MALUM_RK3588_CLOCKS
+static inline uint32_t rk_read32(uint32_t pa) {
+    return *(volatile uint32_t *)(uintptr_t)pa;
+}
+static inline void rk_write32(uint32_t pa, uint32_t value) {
+    *(volatile uint32_t *)(uintptr_t)pa = value;
+    __asm__ volatile("dsb sy" ::: "memory");
+}
+#include "rk3588_clocks.h"
+#endif
+
 typedef struct {
     uint64_t x[31];
     uint64_t elr;
@@ -835,6 +846,15 @@ void el2_main(void) {
     uart_report_clock();
 #endif
     uart_puts("\n");
+
+#ifdef MALUM_RK3588_CLOCKS
+    uart_puts("[EL2 CLK] L3 select was ");
+    uart_hex(rk_read32(RK_DSU_CLKSEL(0)));
+    uart_puts(rk_raise_cpu_clocks() == 3u ? ", A76 PLLs locked," : ", an A76 PLL did NOT lock,");
+    uart_puts(" boot core now");
+    uart_report_clock();
+    uart_puts("\n");
+#endif
 
     el2_setup_cpu(0);
 #ifdef MALUM_EL2_RAMDISK_CHECK
