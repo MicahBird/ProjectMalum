@@ -26,7 +26,8 @@ v2026.10 has no RK3588 display driver, so the directory holds seven commits of
 [OpenIPC/u-boot pull request 249](https://github.com/OpenIPC/u-boot/pull/249), each saved from
 `https://github.com/OpenIPC/u-boot/commit/<name>` under the names in `HDMI_PATCHES`, which pins their SHA-256.
 `uboot-hdmi.patch` adds what they lack here: a mode (fixed 1920x1080 at 60 Hz; no EDID is read) and a
-`simple-framebuffer` node in the device tree given to the kernel. The EL2 stub copies that node's framebuffer into
+`simple-framebuffer` node in the device tree given to the kernel, and it leaves the display running when the kernel
+starts. The EL2 stub copies that node's framebuffer into
 XNU's `boot_args`, so the boot console draws on HDMI. Its authors had not run the RK3588 code on hardware, and it has
 not run here yet either.
 

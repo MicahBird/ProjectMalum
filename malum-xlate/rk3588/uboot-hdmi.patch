@@ -1,5 +1,5 @@
 diff --git a/arch/arm/mach-rockchip/rk3588/rk3588.c b/arch/arm/mach-rockchip/rk3588/rk3588.c
-index f697926..4f7178b 100644
+index f6979267..903741f1 100644
 --- a/arch/arm/mach-rockchip/rk3588/rk3588.c
 +++ b/arch/arm/mach-rockchip/rk3588/rk3588.c
 @@ -7,6 +7,7 @@
@@ -10,19 +10,35 @@ index f697926..4f7178b 100644
  #include <fdt_support.h>
  #include <misc.h>
  #include <spl.h>
-@@ -362,6 +363,10 @@ int ft_system_setup(void *blob, struct bd_info *bd)
- 	if (!IS_ENABLED(CONFIG_OF_SYSTEM_SETUP))
- 		return 0;
+@@ -337,6 +338,16 @@ static int fdt_path_set_name(void *fdt, const char *path, const char *name)
+ 	return fdt_set_name(fdt, nodeoffset, name);
+ }
  
-+	/* Tell the kernel where the screen is; this also brings the display up if nothing has yet. */
-+	if (IS_ENABLED(CONFIG_FDT_SIMPLEFB) && fdt_simplefb_add_node(blob))
++#if IS_ENABLED(CONFIG_OF_BOARD_SETUP) && IS_ENABLED(CONFIG_FDT_SIMPLEFB)
++/* Tell the kernel where the screen is. A board without a display still boots. */
++int ft_board_setup(void *blob, struct bd_info *bd)
++{
++	if (fdt_simplefb_add_node(blob))
 +		printf("No display: the kernel gets no framebuffer\n");
++	return 0;
++}
++#endif
 +
- 	if (!IS_ENABLED(CONFIG_ROCKCHIP_OTP) || !CONFIG_IS_ENABLED(MISC))
- 		return -ENOSYS;
- 
+ /*
+  * RK3582 is a variant of the RK3588S with some IP blocks disabled. What blocks
+  * are disabled/non-working is indicated by ip-state in OTP. ft_system_setup()
+diff --git a/drivers/phy/rockchip/phy-rockchip-samsung-hdptx.c b/drivers/phy/rockchip/phy-rockchip-samsung-hdptx.c
+index 8d53b722..94708cc7 100644
+--- a/drivers/phy/rockchip/phy-rockchip-samsung-hdptx.c
++++ b/drivers/phy/rockchip/phy-rockchip-samsung-hdptx.c
+@@ -777,5 +777,4 @@ U_BOOT_DRIVER(rockchip_hdptx_phy) = {
+ 	.probe = rk_hdptx_phy_probe,
+ 	.remove = rk_hdptx_phy_remove,
+ 	.priv_auto = sizeof(struct rk_hdptx_phy),
+-	.flags = DM_FLAG_OS_PREPARE,
+ };
 diff --git a/drivers/video/rockchip/rk3588_hdmi_qp.c b/drivers/video/rockchip/rk3588_hdmi_qp.c
-index 5a5efd6..72c74ff 100644
+index 5a5efd6d..d45218dc 100644
 --- a/drivers/video/rockchip/rk3588_hdmi_qp.c
 +++ b/drivers/video/rockchip/rk3588_hdmi_qp.c
 @@ -241,8 +241,21 @@ static int rk3588_hdmi_qp_enable(struct udevice *dev, int panel_bpp,
@@ -49,3 +65,9 @@ index 5a5efd6..72c74ff 100644
  }
  
  static int rk3588_hdmi_qp_of_to_plat(struct udevice *dev)
+@@ -338,5 +351,4 @@ U_BOOT_DRIVER(rk3588_hdmi_qp) = {
+ 	.probe = rk3588_hdmi_qp_probe,
+ 	.remove = rk3588_hdmi_qp_remove,
+ 	.priv_auto = sizeof(struct rk3588_hdmi_qp_priv),
+-	.flags = DM_FLAG_OS_PREPARE,
+ };
