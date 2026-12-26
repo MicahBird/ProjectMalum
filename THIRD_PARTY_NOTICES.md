@@ -109,6 +109,11 @@ and both projects' MIT notices.
 None of these sources or binaries are in this repository. Anyone who passes the built image on has to meet all four
 licences, including U-Boot's source offer.
 
+With `--uboot-hdmi` it also applies seven fetched commits of [OpenIPC/u-boot pull request
+249](https://github.com/OpenIPC/u-boot/pull/249) (GPL-2.0 and GPL-2.0+, by Dang Huynh and others, ported from the U-Boot
+mailing list and Linux v6.18). They are not in this repository. `malum-xlate/rk3588/uboot-hdmi.patch`, a change to
+U-Boot and those commits, is GPL-2.0+.
+
 ## HakiOS / DarwinTV AIR front end (host tool, fetched)
 
 [`malum-metal/air/build_air_host.sh`](malum-metal/air/build_air_host.sh) builds, on a

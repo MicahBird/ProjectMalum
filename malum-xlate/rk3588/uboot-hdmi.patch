@@ -1,0 +1,51 @@
+diff --git a/arch/arm/mach-rockchip/rk3588/rk3588.c b/arch/arm/mach-rockchip/rk3588/rk3588.c
+index f697926..4f7178b 100644
+--- a/arch/arm/mach-rockchip/rk3588/rk3588.c
++++ b/arch/arm/mach-rockchip/rk3588/rk3588.c
+@@ -7,6 +7,7 @@
+ #define LOG_CATEGORY LOGC_ARCH
+ 
+ #include <dm.h>
++#include <fdt_simplefb.h>
+ #include <fdt_support.h>
+ #include <misc.h>
+ #include <spl.h>
+@@ -362,6 +363,10 @@ int ft_system_setup(void *blob, struct bd_info *bd)
+ 	if (!IS_ENABLED(CONFIG_OF_SYSTEM_SETUP))
+ 		return 0;
+ 
++	/* Tell the kernel where the screen is; this also brings the display up if nothing has yet. */
++	if (IS_ENABLED(CONFIG_FDT_SIMPLEFB) && fdt_simplefb_add_node(blob))
++		printf("No display: the kernel gets no framebuffer\n");
++
+ 	if (!IS_ENABLED(CONFIG_ROCKCHIP_OTP) || !CONFIG_IS_ENABLED(MISC))
+ 		return -ENOSYS;
+ 
+diff --git a/drivers/video/rockchip/rk3588_hdmi_qp.c b/drivers/video/rockchip/rk3588_hdmi_qp.c
+index 5a5efd6..72c74ff 100644
+--- a/drivers/video/rockchip/rk3588_hdmi_qp.c
++++ b/drivers/video/rockchip/rk3588_hdmi_qp.c
+@@ -241,8 +241,21 @@ static int rk3588_hdmi_qp_enable(struct udevice *dev, int panel_bpp,
+ static int rk3588_hdmi_qp_read_timing(struct udevice *dev,
+ 				      struct display_timing *timing)
+ {
+-	/* no EDID: the VOP2 brings the mode (bootlogo's $dispmode) */
+-	return -ENOSYS;
++	/* No EDID is read: CEA-861 1080p60 (VIC 16), which the VOP2 probe and macOS's boot console take */
++	*timing = (struct display_timing) {
++		.pixelclock = { .typ = 148500000 },
++		.hactive = { .typ = 1920 },
++		.hfront_porch = { .typ = 88 },
++		.hsync_len = { .typ = 44 },
++		.hback_porch = { .typ = 148 },
++		.vactive = { .typ = 1080 },
++		.vfront_porch = { .typ = 4 },
++		.vsync_len = { .typ = 5 },
++		.vback_porch = { .typ = 36 },
++		.flags = DISPLAY_FLAGS_HSYNC_HIGH | DISPLAY_FLAGS_VSYNC_HIGH,
++		.hdmi_monitor = true,
++	};
++	return 0;
+ }
+ 
+ static int rk3588_hdmi_qp_of_to_plat(struct udevice *dev)

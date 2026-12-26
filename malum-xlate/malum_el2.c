@@ -136,6 +136,36 @@ static inline void rk_write32(uint32_t pa, uint32_t value) {
 #include "rk3588_clocks.h"
 #endif
 
+#ifdef MALUM_XNU_END
+#include "rk3588_fb.h"
+
+/* boot_args.Video at offset 40: baseAddr, display, rowBytes, width, height, depth. */
+static void el2_boot_video(void) {
+    const uint8_t *fdt = (const uint8_t *)(uintptr_t) * (volatile uint64_t *)MALUM_FDT_HANDOFF;
+    struct rk_framebuffer fb;
+    /* XNU's RAM, and below it the image this stub came in. */
+    if (!rk_fdt_framebuffer(fdt, 0x40000000ULL, MALUM_XNU_END, &fb)) {
+        uart_puts("[EL2 FB] U-Boot passed no usable framebuffer\n");
+        return;
+    }
+    volatile uint64_t *video = (volatile uint64_t *)(BOOT_ARGS_PA + 40u);
+    video[0] = fb.base;
+    video[1] = 1u;
+    video[2] = fb.stride;
+    video[3] = fb.width;
+    video[4] = fb.height;
+    video[5] = 32u;
+    __asm__ volatile("dsb sy" ::: "memory");
+    uart_puts("[EL2 FB] ");
+    uart_hex(fb.base);
+    uart_puts(" ");
+    uart_hex(fb.width);
+    uart_puts(" x ");
+    uart_hex(fb.height);
+    uart_puts("\n");
+}
+#endif
+
 typedef struct {
     uint64_t x[31];
     uint64_t elr;
@@ -862,6 +892,9 @@ void el2_main(void) {
 #endif
 
     el2_tlb_pages();
+#ifdef MALUM_XNU_END
+    el2_boot_video();
+#endif
     uart_puts("[PI5-M27-EL2] Entering macOS 27.2.1 (26B131) EL1 @ ");
     uart_hex(KERNEL_ENTRY_PA);
     uart_puts(" boot_args="); uart_hex(BOOT_ARGS_PA); uart_puts("\n");
