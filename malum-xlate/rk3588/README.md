@@ -113,9 +113,17 @@ normally `booti`, running for `<seconds>`. Power on or reset the board when it a
 `my_logs/<test-name>/screenlog.0`; the script's header lists the other settings. `my_logs/` is not committed, because
 the commands and logs hold local addresses.
 
+## NVMe (not yet run on the board)
+
+`build_malum_kext.py --board rk3588` adds the NVMe driver to `vma2_arm64_e.img`; run it after step 2 and before
+`pack_opi5.py`, which passes `malum_rk3588=1`. The driver is the Pi 5's (`nvme_bcm2712.cpp`) with
+`nvme_port_rk3588.hpp` for this board's PCIe controller. It takes over the link and addresses U-Boot set up, so
+U-Boot must run `pci enum` before `booti`; without it the driver reports the link down and leaves the controller
+alone. Completions are polled, and a drive can't be chosen as the root device yet.
+
 ## Kernel image
 
-`pack_opi5.py` packs XNU for all eight cores with no drivers, optionally with the IPSW's restore ramdisk. `--cpus N`
+`pack_opi5.py` packs XNU for all eight cores, with no drivers unless the NVMe step above ran, optionally with the IPSW's restore ramdisk. `--cpus N`
 takes only the first N: 1 to 4 are Cortex-A55, 5 to 8 add the A76s. Make `vma2_arm64_e.img` with
 steps 1 and 2 of [Build and boot](../README.md) (not the Pi 5 drivers of step 3), then:
 

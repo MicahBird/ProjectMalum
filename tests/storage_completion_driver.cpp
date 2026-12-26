@@ -85,6 +85,9 @@ IOByteCount kpi_IOMemoryDescriptor_getLength(IOMemoryDescriptor *md) {
 namespace led {
 void activity() {}
 } // namespace led
+namespace port {
+void activity() {}
+} // namespace port
 
 void reset(const char *name, bool io_ok) {
     g_case = name;

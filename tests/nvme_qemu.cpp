@@ -1159,7 +1159,7 @@ void wait_for(const uint32_t &count, uint32_t n) {
 void run() {
     const uint32_t scenario = g_config.scenario;
     g_vtable[kpi::kSlotMdGetPhysicalSegment] = reinterpret_cast<void *>(&segment);
-    *reinterpret_cast<uint32_t *>(g_registers + kLink) = kPcieStatusPhylinkup | kPcieStatusDlActive;
+    *reinterpret_cast<uint32_t *>(g_registers + kLink) = nvme::port::kStatusPhylinkup | nvme::port::kStatusDlActive;
     reg(kEcamDrive + 0x10u, static_cast<uint32_t>(kBar));
     reg(kEcamDrive + 0x14u, 0u);
     (void)register_nvme(); /* false: it doesn't get as far as IOKit */

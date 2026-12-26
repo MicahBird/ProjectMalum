@@ -132,7 +132,18 @@ SOURCES = [
     "pcie2_diag_log.cpp",
     "freeze_probe.cpp",
     "trap_census.cpp",
+    "kext_runtime.cpp",
     "malum_pi5_entry.cpp",
+]
+
+# The Orange Pi 5 kext so far: NVMe. It hooks bsd_init only; no halt or hv_vmm_present patch.
+RK3588_SOURCES = [
+    "nvme_bcm2712.cpp",  # the protocol is the same; nvme_port_rk3588.hpp holds the board's part
+    "nvme_smart_uc.cpp",
+    "trap_census.cpp",  # defines the words the EL1 shim reads at the start of the RW region
+    "osmetaclass_lock.cpp",
+    "kext_runtime.cpp",
+    "malum_rk3588_entry.cpp",
 ]
 
 # Per-file optimisation policy (all units also pass -fno-unroll-loops):
@@ -149,6 +160,7 @@ SPEED_OPT_SOURCES: frozenset[str] = frozenset({
 })
 
 COMPACT_OPT_SOURCES: frozenset[str] = frozenset({
+    "kext_runtime.cpp",
     "vc_mailbox.cpp",
     "hdmi_ddc.cpp",
     "fan_pi5.cpp",
@@ -629,7 +641,8 @@ def main() -> None:
     ap.add_argument("--kc-out", type=Path,
                     default=Path(os.environ.get("MALUM_KC_IN", "build/work/vma2_arm64_e.img")))
     ap.add_argument("--build-dir", type=Path,
-                    default=Path(os.environ.get("MALUM_BUILD_DIR", "build/malum-kext")))
+                    default=os.environ.get("MALUM_BUILD_DIR"))
+    ap.add_argument("--board", choices=("pi5", "rk3588"), default="pi5")
     ap.add_argument("--compile-only", action="store_true",
                     help="Compile and link ELF without modifying kernelcache")
     ap.add_argument("--synthetic-kpi", action="store_true",
@@ -649,6 +662,9 @@ def main() -> None:
             "and cannot patch or emit deployable hardware images."
         )
 
+    pi5 = args.board == "pi5"
+    if args.apple_usb and not pi5:
+        raise SystemExit("ERROR: --apple-usb is for the Pi 5's RP1")
     unknown_opt = sorted((SPEED_OPT_SOURCES | COMPACT_OPT_SOURCES) - set(SOURCES))
     if unknown_opt:
         raise SystemExit(f"ERROR: optimisation sets contain unknown files: {unknown_opt}")
@@ -664,7 +680,7 @@ def main() -> None:
             f"ERROR: missing required toolchain binaries in PATH: {', '.join(missing_tools)}"
         )
 
-    build = args.build_dir
+    build = args.build_dir or Path("build/malum-kext" if pi5 else "build/malum-kext-rk3588")
     build.mkdir(parents=True, exist_ok=True)
 
     # 1. Auto-generate KPI linker script and vtable slot header
@@ -709,8 +725,10 @@ def main() -> None:
     ]
     if os.environ.get("MALUM_BT_TEST") == "1":  # Bluetooth UART self-test at start-up, for test images
         cflags.append("-DMALUM_BT_TEST")
+    if not pi5:
+        cflags.append("-DMALUM_RK3588")
     commands = []
-    for src_name in SOURCES:
+    for src_name in SOURCES if pi5 else RK3588_SOURCES:
         obj = build / (Path(src_name).stem + ".o")
         commands.append([*cflags, opt_flag_for_source(src_name), "-c", str(here / src_name), "-o", str(obj)])
         objs.append(obj)
@@ -741,7 +759,7 @@ def main() -> None:
             f"ERROR: malum_trap_census_abi at {syms['malum_trap_census_abi']:#x}, "
             f"the EL1 shim expects it at {KEXT_RW_VA:#x}"
         )
-    vmm_hook_va = syms["malum_hv_vmm_present_hook"]
+    vmm_hook_va = syms["malum_hv_vmm_present_hook"] if pi5 else 0
 
     validate_region_sizes(len(ro_bytes), ro_span, len(rx_bytes), rx_span, rw_span,
                           rx2_span=rx2_span, rw2_span=rw2_span)
@@ -767,8 +785,9 @@ def main() -> None:
     kc = bytearray(args.kc_in.read_bytes())
     inject_kext_regions(kc, ro_bytes, rx_bytes, rw_bytes, rw_span, brk_test_ro=args.brk_test_ro,
                         rx2_bytes=rx2_bytes, rw2_span=rw2_span)
-    slot_off = ADDON_SLOT_VA - VIRT_BASE
-    kc[slot_off : slot_off + ADDON_SLOT_BYTES] = empty_addon_slot()
+    if pi5:
+        slot_off = ADDON_SLOT_VA - VIRT_BASE
+        kc[slot_off : slot_off + ADDON_SLOT_BYTES] = empty_addon_slot()
 
     hook_off = HOOK_BL_VA - VIRT_BASE
     cur_insn = struct.unpack_from("<I", kc, hook_off)[0]
@@ -783,6 +802,11 @@ def main() -> None:
     if cur_insn not in (HOOK_EXPECTED_INSN, new_insn) and not cur_is_kext_bl:
         raise RuntimeError(f"Unexpected instruction at {HOOK_BL_VA:#x}: {cur_insn:#010x}")
     struct.pack_into("<I", kc, hook_off, new_insn)
+
+    if not pi5:
+        args.kc_out.write_bytes(kc)
+        print(f"[RK3588-KEXT] Injected into {args.kc_out} | hook {HOOK_BL_VA:#x} -> {entry_va:#x}")
+        return
 
     import gen_vma2_kpi
 

@@ -149,9 +149,6 @@ struct UncachedDmaRegion {
     bool valid() const { return uncached_va != 0u; }
     template <typename T> T *as() const { return reinterpret_cast<T *>(uncached_va); }
 };
-uint64_t phys_to_bcm2712_dma(uint64_t pa) {
-    return pa;
-}
 void dsb_st() {
     std::atomic_thread_fence(std::memory_order_seq_cst);
 }
@@ -170,6 +167,11 @@ template <typename P> bool wait_us_until(uint64_t us, uint32_t, P &&done) {
     return true;
 }
 } // namespace platform
+namespace port {
+uint64_t dma_address(uint64_t pa) {
+    return pa;
+}
+} // namespace port
 
 /* ---- The drive: registers, configuration space and queues ---- */
 constexpr uint32_t kCap = 0x70u, kTable = 0x3000u;
@@ -230,17 +232,17 @@ struct MmioRegion {
     uint32_t rd32(uint32_t off) const { return g_drive->rd32(off); }
     void wr32(uint32_t off, uint32_t v) const { g_drive->wr32(off, v); }
 };
-namespace pcie {
-uint32_t ep_rd32(MmioRegion &, uint16_t off) {
+namespace port {
+uint32_t cfg_rd32(MmioRegion &, uint16_t off) {
     std::lock_guard held(g_drive->m);
     return g_drive->config[off / 4u];
 }
-void ep_wr32(MmioRegion &, uint16_t off, uint32_t v) {
+void cfg_wr32(MmioRegion &, uint16_t off, uint32_t v) {
     std::lock_guard held(g_drive->m);
     CHECK(off == kCap);
     g_drive->config[off / 4u] = v;
 }
-} // namespace pcie
+} // namespace port
 
 /* ---- The driver ---- */
 #include "nvme_irq_types.inc"

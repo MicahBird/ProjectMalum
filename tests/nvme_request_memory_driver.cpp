@@ -36,9 +36,9 @@ struct NvmeDriver {
 NvmeDriver *g_nvme = &g_drive;
 uint64_t g_pages[4][512];
 
-namespace led {
+namespace port {
 void activity() {}
-} // namespace led
+} // namespace port
 namespace platform {
 struct ScopedIoLock {
     explicit ScopedIoLock(int &) {}
@@ -46,10 +46,12 @@ struct ScopedIoLock {
 };
 void dsb_st() {}
 void dsb_sy() {}
-uint64_t phys_to_bcm2712_dma(uint64_t pa) {
+} // namespace platform
+namespace port {
+uint64_t dma_address(uint64_t pa) {
     return pa + 0x1000000000ULL;
 }
-} // namespace platform
+} // namespace port
 
 uint64_t *slot_page(NvmeDriver &, int i) {
     return g_pages[i];

@@ -54,7 +54,6 @@ void free_memory(bool &allocated) {
 }
 
 namespace platform {
-constexpr uint32_t kPcieMiscPcieStatus = kStatus;
 struct Region {
     bool allocated;
     uint64_t phys;
@@ -70,22 +69,27 @@ struct DeviceDmaRegion {
     bool alloc(size_t, size_t) { return allocated = true; }
     void release() { free_memory(allocated); }
 };
-uint64_t phys_to_bcm2712_dma(uint64_t pa) {
-    return pa;
-}
 void dsb_st() {}
 } // namespace platform
+namespace port {
+uint64_t dma_address(uint64_t pa) {
+    return pa;
+}
+} // namespace port
 
-namespace pcie {
-uint32_t ep_rd32(MmioRegion &, uint16_t) {
+namespace port {
+bool link_up(MmioRegion &) {
+    return g_hw.link;
+}
+uint32_t cfg_rd32(MmioRegion &, uint16_t) {
     CHECK(g_hw.link);
     return g_hw.bus_master ? 6u : 2u;
 }
-void ep_wr32(MmioRegion &, uint16_t off, uint32_t v) {
+void cfg_wr32(MmioRegion &, uint16_t off, uint32_t v) {
     CHECK(g_hw.link && off == 4u && (v & 2u));
     g_hw.bus_master = (v & 4u) != 0u || g_hw.keeps_bus_master;
 }
-} // namespace pcie
+} // namespace port
 
 struct IOLock {};
 IOLock g_lock;

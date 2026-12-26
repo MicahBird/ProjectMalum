@@ -119,6 +119,11 @@ python3 malum-kext/build_malum_kext.py \
     --compile-only \
     --synthetic-kpi \
     --build-dir "$TMP_WORK/kext"
+python3 malum-kext/build_malum_kext.py \
+    --board rk3588 \
+    --compile-only \
+    --synthetic-kpi \
+    --build-dir "$TMP_WORK/kext-rk3588"
 if [ -e "$TMP_WORK/kext/pi5_kext_ro.bin" ] || [ -e "$TMP_WORK/kext/pi5_kext_rx.bin" ] || [ -e "$TMP_WORK/kext/pi5_kext_rx2.bin" ] || [ -e "$TMP_WORK/kext/pi5_kext_rw.bin" ] || [ -e "$TMP_WORK/kext/pi5_kext.elf" ]; then
     echo "ERROR: synthetic KPI build emitted deployable binary artifact!" >&2
     exit 1

@@ -21,6 +21,7 @@ class Board:
     mem_size: int
     cpus: tuple[int, ...]  # MPIDR affinities, boot core first
     cores_in_aff1: bool
+    driver_args: str = ""  # boot-args that switch on the board's drivers in malum-kext
 
 
 # GIC-600 and UART2 as in the board's own DeviceTree. MMIO starts at 0xf0000000, so memory stops short of it; the
@@ -30,7 +31,8 @@ RK3588 = Board(uart_pa=0xfeb50000, uart_is_8250=True, mmio_pa=0xf0000000, mmio_s
                gicd_pa=0xfe600000, gicr_pa=0xfe680000, gicr_size=0x100000,
                its_pa=0xfe640000,
                rtc_pa=0x42000000, mem_size=0x9C000000,
-               cpus=tuple(core << 8 for core in range(8)), cores_in_aff1=True)  # 4 x A55, then 4 x A76
+               cpus=tuple(core << 8 for core in range(8)), cores_in_aff1=True,  # 4 x A55, then 4 x A76
+               driver_args="malum_rk3588=1")
 # QEMU -M virt, to test the image's layout and DeviceTree without a board.
 QEMU_VIRT = Board(uart_pa=0x09000000, uart_is_8250=False, mmio_pa=0x08000000,
                   mmio_size=0x38000000, gicd_pa=0x08000000, gicr_pa=0x080a0000, gicr_size=0xf60000,

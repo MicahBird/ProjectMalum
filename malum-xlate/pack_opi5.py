@@ -115,6 +115,8 @@ def pack(kernel: bytes, template: bytes, trustcache: bytes, el2: bytes, board: B
     container = apfs_from_disk(ramdisk) if ramdisk is not None else b""
     if container:
         cmdline += " rd=md0"
+    if board.driver_args:
+        cmdline += " " + board.driver_args
     dt = build_device_tree(template, board, len(tc), len(container))
     parts = {EL2_PA: el2, TC_PA: tc, KC_PA: bytes(kc), DT_PA: dt,
              BA_PA: build_boot_args(board, len(dt), cmdline, len(container))}

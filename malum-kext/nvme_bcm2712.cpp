@@ -7,18 +7,20 @@
  */
 
 #include "nvme_bcm2712.hpp"
-#include "boot_device.hpp"
 #include "device_memory.hpp"
 #include "irq_kernel.hpp"
 #include "nvme_host_memory.hpp"
 #include "nvme_io_slots.hpp"
 #include "nvme_msix.hpp"
 #include "nvme_smart_uc.hpp"
-#include "led_bcm2712.hpp"
+/* The board's PCIe host: bring-up, config space, DMA addresses (namespace port). */
+#ifdef MALUM_RK3588
+#include "nvme_port_rk3588.hpp"
+#else
+#include "nvme_port_bcm2712.hpp"
+#endif
 #include "malum_platform.hpp"
 #include "partition_map.hpp"
-#include "pcie_bcm2712.hpp"
-#include "pcie_link_wait.hpp"
 #include "quiesce_policy.hpp"
 #include "request_memory.hpp"
 #include "rp1_msi.hpp"
@@ -69,12 +71,9 @@ inline constexpr uint32_t kIoSlots = kIoQDepth - 1u;
 inline constexpr uint32_t kBlkInstanceSize = 0x400u;
 inline constexpr uint32_t kProvInstanceSize = 0x200u;
 
-inline constexpr uint32_t kPcieStatusPhylinkup = (1u << 4);
-inline constexpr uint32_t kPcieStatusDlActive = (1u << 5);
 inline constexpr uint32_t kPciBusMaster = 1u << 2; /* PCI Command register */
 inline constexpr uint32_t kPciIntxDisable = 1u << 10;
 inline constexpr uint32_t kBar0Bytes = 0x10000u;
-inline constexpr uint32_t kPcieCapLinkStatusOff = 0xBCu;
 
 struct alignas(64) NvmeSqe {
     uint8_t opc;
@@ -340,18 +339,17 @@ bool wait_csts_ready(NvmeDriver &d, bool expect_ready) noexcept {
  * CC.EN, so the endpoint loses Bus Master as well. The read back completes only after the writes the drive
  * had already sent. With the link down the drive cannot reach memory, and there is nothing to access. */
 DeviceDone stop_controller_dma(NvmeDriver &d) noexcept {
-    constexpr uint32_t kUp = kPcieStatusPhylinkup | kPcieStatusDlActive;
-    if ((d.rc.rd32(platform::kPcieMiscPcieStatus) & kUp) != kUp) return DeviceDone::when(true);
+    if (!port::link_up(d.rc)) return DeviceDone::when(true);
     d.bar0.wr32(kRegCc, 0u);
-    pcie::ep_wr32(d.rc, 0x04u, pcie::ep_rd32(d.rc, 0x04u) & 0xFFFFu & ~kPciBusMaster);
-    return DeviceDone::when((pcie::ep_rd32(d.rc, 0x04u) & kPciBusMaster) == 0u);
+    port::cfg_wr32(d.rc, 0x04u, port::cfg_rd32(d.rc, 0x04u) & 0xFFFFu & ~kPciBusMaster);
+    return DeviceDone::when((port::cfg_rd32(d.rc, 0x04u) & kPciBusMaster) == 0u);
 }
 
 /* The drive's configuration space, for nvme_msix.hpp. */
 struct DriveConfig {
     MmioRegion &rc;
-    uint32_t read(uint32_t off) noexcept { return pcie::ep_rd32(rc, static_cast<uint16_t>(off)); }
-    void write(uint32_t off, uint32_t v) noexcept { pcie::ep_wr32(rc, static_cast<uint16_t>(off), v); }
+    uint32_t read(uint32_t off) noexcept { return port::cfg_rd32(rc, static_cast<uint16_t>(off)); }
+    void write(uint32_t off, uint32_t v) noexcept { port::cfg_wr32(rc, static_cast<uint16_t>(off), v); }
 };
 
 /* Admin commands have completed since the ticket, and each raises the interrupt. Without it, back to polling. */
@@ -374,8 +372,8 @@ bool enable_controller_and_create_ioq(NvmeDriver &d) noexcept {
     if (!wait_csts_ready(d, false)) return false;
 
     reset_queue_indices(d.admin_q);
-    const uint64_t asq_dma = platform::phys_to_bcm2712_dma(d.admin_q.sq_dma.phys);
-    const uint64_t acq_dma = platform::phys_to_bcm2712_dma(d.admin_q.cq_dma.phys);
+    const uint64_t asq_dma = port::dma_address(d.admin_q.sq_dma.phys);
+    const uint64_t acq_dma = port::dma_address(d.admin_q.cq_dma.phys);
     d.bar0.wr32(kRegAqa, (kAdminQDepth - 1u) | ((kAdminQDepth - 1u) << 16));
     d.bar0.wr32(kRegAsqLo, static_cast<uint32_t>(asq_dma));
     d.bar0.wr32(kRegAsqHi, static_cast<uint32_t>(asq_dma >> 32));
@@ -394,14 +392,14 @@ bool enable_controller_and_create_ioq(NvmeDriver &d) noexcept {
     reset_queue_indices(d.io_q);
     NvmeSqe mk_cq{};
     mk_cq.opc = kAdminCreateIoCq;
-    mk_cq.prp1 = platform::phys_to_bcm2712_dma(d.io_q.cq_dma.phys);
+    mk_cq.prp1 = port::dma_address(d.io_q.cq_dma.phys);
     mk_cq.cdw10 = 1u | ((kIoQDepth - 1u) << 16);
     mk_cq.cdw11 = d.irq_wanted ? 3u : 1u; /* contiguous; interrupts on vector 0, as the admin CQ's */
     if (!submit_sync_cmd(d, d.admin_q, mk_cq, 1000000ULL)) return false;
 
     NvmeSqe mk_sq{};
     mk_sq.opc = kAdminCreateIoSq;
-    mk_sq.prp1 = platform::phys_to_bcm2712_dma(d.io_q.sq_dma.phys);
+    mk_sq.prp1 = port::dma_address(d.io_q.sq_dma.phys);
     mk_sq.cdw10 = 1u | ((kIoQDepth - 1u) << 16);
     mk_sq.cdw11 = 1u | (1u << 16);
     if (!submit_sync_cmd(d, d.admin_q, mk_sq, 1000000ULL)) return false;
@@ -420,7 +418,7 @@ bool enable_host_memory(NvmeDriver &d, bool returning) noexcept {
     cmd.cdw10 = hmb::kFeatureId;
     cmd.cdw11 = hmb::kEnable | (returning ? hmb::kReturn : 0u);
     cmd.cdw12 = static_cast<uint32_t>(h.bytes / hmb::kPageSize); /* HSIZE */
-    const uint64_t list = platform::phys_to_bcm2712_dma(h.list.phys);
+    const uint64_t list = port::dma_address(h.list.phys);
     cmd.cdw13 = static_cast<uint32_t>(list);
     cmd.cdw14 = static_cast<uint32_t>(list >> 32);
     cmd.cdw15 = h.count; /* HMDLEC */
@@ -453,7 +451,7 @@ bool setup_host_memory(NvmeDriver &d) noexcept {
             if (size < plan.smallest) break;
             auto &region = h.chunks[h.count];
             if (!region.alloc(static_cast<size_t>(size), hmb::kPageSize)) break;
-            entries[h.count].address = platform::phys_to_bcm2712_dma(region.phys);
+            entries[h.count].address = port::dma_address(region.phys);
             entries[h.count].pages = static_cast<uint32_t>(size / hmb::kPageSize);
             entries[h.count].reserved = 0u;
             h.bytes += size;
@@ -599,7 +597,7 @@ inline volatile uint64_t *slot_page(NvmeDriver &d, int i) noexcept {
                                                  static_cast<uintptr_t>(i) * kPrpPageSize);
 }
 inline uint64_t slot_page_dma(const NvmeDriver &d, int i) noexcept {
-    return platform::phys_to_bcm2712_dma(d.slot_pages.phys + static_cast<uint64_t>(i) * kPrpPageSize);
+    return port::dma_address(d.slot_pages.phys + static_cast<uint64_t>(i) * kPrpPageSize);
 }
 
 bool issue_io(NvmeDriver &d, int i, NvmeSqe cmd) noexcept {
@@ -740,7 +738,7 @@ bool submit_admin_cmd_locked(NvmeDriver &d, const NvmeSqe &cmd, uint64_t timeout
 bool nvme_identify_and_smart(NvmeDriver &d) noexcept {
     NvmeSqe id_ctrl{};
     id_ctrl.opc = kAdminIdentify;
-    id_ctrl.prp1 = platform::phys_to_bcm2712_dma(d.scratch_dma.phys);
+    id_ctrl.prp1 = port::dma_address(d.scratch_dma.phys);
     id_ctrl.cdw10 = 1u;
     if (!submit_sync_cmd(d, d.admin_q, id_ctrl, 2000000ULL)) return false;
 
@@ -765,7 +763,7 @@ bool nvme_identify_and_smart(NvmeDriver &d) noexcept {
     NvmeSqe id_ns{};
     id_ns.opc = kAdminIdentify;
     id_ns.nsid = 1u;
-    id_ns.prp1 = platform::phys_to_bcm2712_dma(d.scratch_dma.phys);
+    id_ns.prp1 = port::dma_address(d.scratch_dma.phys);
     id_ns.cdw10 = 0u;
     if (!submit_sync_cmd(d, d.admin_q, id_ns, 2000000ULL)) return false;
 
@@ -781,7 +779,7 @@ bool nvme_identify_and_smart(NvmeDriver &d) noexcept {
     NvmeSqe smart_cmd{};
     smart_cmd.opc = kAdminGetLogPage;
     smart_cmd.nsid = 0xFFFFFFFFu;
-    smart_cmd.prp1 = platform::phys_to_bcm2712_dma(d.scratch_dma.phys);
+    smart_cmd.prp1 = port::dma_address(d.scratch_dma.phys);
     smart_cmd.cdw10 = 0x02u | (127u << 16);
     if (submit_sync_cmd(d, d.admin_q, smart_cmd, 1000000ULL)) {
         platform::dsb_ld();
@@ -809,7 +807,7 @@ bool sample_health_locked(NvmeDriver &d, uint64_t timeout_us, bool &refreshed_ou
             NvmeSqe smart_cmd{};
             smart_cmd.opc = kAdminGetLogPage;
             smart_cmd.nsid = 0xFFFFFFFFu;
-            smart_cmd.prp1 = platform::phys_to_bcm2712_dma(d.scratch_dma.phys);
+            smart_cmd.prp1 = port::dma_address(d.scratch_dma.phys);
             smart_cmd.cdw10 = 0x02u | (127u << 16);
             if (!submit_admin_cmd_locked(d, smart_cmd, timeout_us)) return nullptr;
             platform::dsb_ld();
@@ -899,7 +897,7 @@ bool start_rw(NvmeDriver &d, int i, IOMemoryDescriptor *md, uint64_t md_offset, 
              * boundary, or the controller would read/write past it into the wrong memory. */
             if (done + chunk < total_bytes && ((cur_pa + chunk) & (kPrpPageSize - 1u)) != 0ULL) return false;
 
-            const uint64_t dma_addr = platform::phys_to_bcm2712_dma(cur_pa);
+            const uint64_t dma_addr = port::dma_address(cur_pa);
             if (done == 0ULL) {
                 prp1 = dma_addr;
             } else {
@@ -1254,7 +1252,7 @@ IOReturn blk_doAsyncReadWrite(void *, IOMemoryDescriptor *buffer, uint64_t block
     const bool is_write = kpi_IOMemoryDescriptor_getDirection(buffer) == kIODirectionOut;
     if (d.info.max_transfer_bytes < d.info.sector_bytes) return kIOReturnIOError;
 
-    led::activity();
+    port::activity();
     uint64_t moved = 0ULL;
     IOReturn st = request_memory::has_segments(buffer) ? direct_rw(d, buffer, block, nblks, is_write, moved)
                                                        : kIOReturnNoMemory;
@@ -1275,14 +1273,14 @@ storage::gpt::Partitions probe_nvme_partitions(NvmeDriver &d) noexcept {
             NvmeSqe cmd{};
             cmd.opc = kIoRead;
             cmd.nsid = 1u;
-            cmd.prp1 = platform::phys_to_bcm2712_dma(d.scratch_dma.phys);
+            cmd.prp1 = port::dma_address(d.scratch_dma.phys);
             cmd.cdw10 = static_cast<uint32_t>(lba & 0xFFFFFFFFULL);
             cmd.cdw11 = static_cast<uint32_t>(lba >> 32);
             cmd.cdw12 = blocks - 1u;
             if (!submit_sync_cmd(d, d.io_q, cmd, 500000ULL)) return nullptr;
             return d.scratch_dma.as<const uint8_t>();
         },
-        bootdev::entry_is_recorded_root);
+        port::is_recorded_root);
 }
 
 } // namespace
@@ -1311,7 +1309,7 @@ bool start_msix_locked(NvmeDriver &d) noexcept {
 /* Null when it works, else the reason why not. */
 const char *setup_interrupt(NvmeDriver &d) noexcept {
     namespace msi = rp1::msi;
-    if (!bootdev::pcie1_msi()) return "other wiring in the firmware's device tree";
+    if (!port::msi_wired()) return "other wiring in the firmware's device tree";
     DriveConfig drive{d.rc};
     MmioRegion mip{};
     if (!mip.map(msi::mip1Base, msi::mipSize)) return "MIP1 not mapped";
@@ -1425,60 +1423,12 @@ bool start_controller(NvmeDriver *drv) noexcept {
 bool register_nvme() noexcept {
     if (g_nvme && g_nvme->online) return true;
 
-    uint32_t nvme_arg = 1u;
-    const bool has_nvme_arg = kpi_PE_parse_boot_argn("malum_nvme", &nvme_arg, sizeof(nvme_arg));
-    if (!pcie::nvme_enabled(has_nvme_arg, nvme_arg)) {
-        klog("[PI5-NVME] skipped (malum_nvme=0)\n");
-        return false;
-    }
-
-    MmioRegion rc{};
-    if (!rc.map(platform::kPcie1RcBase, 0x10000u)) return false;
-
-    const uint32_t pcie_st = rc.rd32(platform::kPcieMiscPcieStatus);
-    if ((pcie_st & (kPcieStatusPhylinkup | kPcieStatusDlActive)) !=
-        (kPcieStatusPhylinkup | kPcieStatusDlActive)) {
-        /* Speed limit: boot-arg pi5_pcie_gen=1..3 wins, then config.txt dtparam=pciex1_gen
-         * (firmware FDT max-link-speed, as Linux brcm_pcie_set_gen() uses it), then Gen 2. */
-        const uint32_t dt_gen = bootdev::pcie1_link_speed();
-        uint32_t gen = 0u;
-        const bool from_arg =
-            kpi_PE_parse_boot_argn("pi5_pcie_gen", &gen, sizeof(gen)) && gen >= 1u && gen <= 3u;
-        if (!from_arg) gen = dt_gen ? dt_gen : 2u;
-        klog("[PI5-NVME] PCIe1 link down (status=0x%08x); bringing up RC at Gen%u (%s)\n", pcie_st, gen,
-             from_arg ? "pi5_pcie_gen"
-             : dt_gen ? "dtparam=pciex1_gen"
-                      : "default");
-        if (!pcie::bring_up_pcie1(rc, static_cast<uint8_t>(gen))) {
-            klog("[PI5-NVME] PCIe1 bring-up failed (no NVMe SSD attached?)\n");
-            return false;
-        }
-    }
-
-    const uint32_t lnksta = rc.rd32(kPcieCapLinkStatusOff) >> 16;
-    const uint8_t link_gen = static_cast<uint8_t>(lnksta & 0xFu);
-    const uint8_t link_width = static_cast<uint8_t>((lnksta >> 4) & 0x3Fu);
-
-    /* Program proven BCM2712 64 GiB hole-free inbound DMA (RC_BAR4=0x15 + UBUS_BAR4_REMAP) */
-    platform::configure_bcm2712_inbound_dma(rc);
-
-    const uint32_t id = pcie::ep_rd32(rc, 0x00u);
-    const uint32_t cls = pcie::ep_rd32(rc, 0x08u);
-    if (id == 0xFFFFFFFFu || id == 0u || ((cls >> 8) & 0xFFFFFFu) != 0x010802u) {
-        klog("[PI5-NVME] PCIe1 Gen%u x%u endpoint id=0x%08x class=0x%06x is not NVMe\n", link_gen, link_width,
-             id, (cls >> 8) & 0xFFFFFFu);
-        return false;
-    }
-
     int irq = 0;
     (void)kpi_PE_parse_boot_argn("malum_nvme_irq", &irq, sizeof(irq));
-    const uint32_t cmd_reg = pcie::ep_rd32(rc, 0x04u);
-    pcie::ep_wr32(rc, 0x04u, (cmd_reg & 0xFFFFu) | 0x0006u | (irq ? kPciIntxDisable : 0u));
-
-    const uint32_t bar0_lo = pcie::ep_rd32(rc, 0x10u) & ~0xFu;
-    const uint32_t bar0_hi = pcie::ep_rd32(rc, 0x14u);
-    uint64_t bar0_pa = (static_cast<uint64_t>(bar0_hi) << 32) | bar0_lo;
-    if (bar0_pa < platform::kPcie1MemBase) bar0_pa = platform::kPcie1MemBase | (bar0_pa & 0xFFFFFFFu);
+    MmioRegion rc{};
+    port::Endpoint ep{};
+    /* Memory space and bus master; INTx off when MSI-X is wanted. */
+    if (!port::attach(rc, 0x0006u | (irq ? kPciIntxDisable : 0u), ep)) return false;
 
     auto *drv = static_cast<NvmeDriver *>(kpi_IOMallocData(sizeof(NvmeDriver)));
     if (!drv) return false;
@@ -1486,15 +1436,16 @@ bool register_nvme() noexcept {
     drv->lock = kpi_IOLockAlloc();
     drv->rc = rc;
     drv->irq_wanted = irq != 0;
-    drv->info.pcie_gen = link_gen;
-    drv->info.pcie_width = link_width;
-    drv->info.vendor_id = static_cast<uint16_t>(id & 0xFFFFu);
-    drv->info.device_id = static_cast<uint16_t>(id >> 16);
+    drv->info.pcie_gen = ep.link_gen;
+    drv->info.pcie_width = ep.link_width;
+    drv->info.vendor_id = static_cast<uint16_t>(ep.id & 0xFFFFu);
+    drv->info.device_id = static_cast<uint16_t>(ep.id >> 16);
 
-    if (!drv->lock || !drv->bar0.map(bar0_pa, kBar0Bytes) || !drv->scratch_dma.alloc_combined(4096u, 4096u) ||
+    if (!drv->lock || !drv->bar0.map(ep.bar0_pa, kBar0Bytes) ||
+        !drv->scratch_dma.alloc_combined(4096u, 4096u) ||
         !drv->slot_pages.alloc_combined(kIoSlots * kPrpPageSize, 4096u) ||
         !init_queue_pair(drv->admin_q, 0u, kAdminQDepth) || !init_queue_pair(drv->io_q, 1u, kIoQDepth)) {
-        klog("[PI5-NVME] Failed to map BAR0 @ 0x%llx or allocate DMA rings\n", bar0_pa);
+        klog("[PI5-NVME] Failed to map BAR0 @ 0x%llx or allocate DMA rings\n", ep.bar0_pa);
         cleanup_driver(drv, DeviceDone::never_given());
         return false;
     }
@@ -1654,7 +1605,7 @@ bool register_nvme() noexcept {
     kpi_IOService_start(blk, prov);
 
     const auto disk = probe_nvme_partitions(*drv);
-    if (bootdev::publish_before_root(bootdev::Transport::Nvme, disk.hasApfs, disk.hasRoot, drv->info.model)) {
+    if (port::publish_before_root(disk.hasApfs, disk.hasRoot, drv->info.model)) {
         g_publish_deferred = false;
         kpi_IOService_registerService(blk, 0u);
     } else {
@@ -1680,7 +1631,7 @@ void poll_smart(uint32_t now_ms) noexcept {
     NvmeSqe smart_cmd{};
     smart_cmd.opc = kAdminGetLogPage;
     smart_cmd.nsid = 0xFFFFFFFFu;
-    smart_cmd.prp1 = platform::phys_to_bcm2712_dma(g_nvme->scratch_dma.phys);
+    smart_cmd.prp1 = port::dma_address(g_nvme->scratch_dma.phys);
     smart_cmd.cdw10 = 0x02u | (127u << 16);
 
     SmartHealth next{};

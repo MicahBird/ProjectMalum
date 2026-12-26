@@ -31,8 +31,6 @@ class TestNvmeStop(unittest.TestCase):
             "bool start_controller(",
         ]
         constants = [
-            "inline constexpr uint32_t kPcieStatusPhylinkup",
-            "inline constexpr uint32_t kPcieStatusDlActive",
             "inline constexpr uint32_t kPciBusMaster",
         ]
         with tempfile.TemporaryDirectory() as tmp:

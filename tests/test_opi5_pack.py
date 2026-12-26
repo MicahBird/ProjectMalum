@@ -142,6 +142,10 @@ class Layout(unittest.TestCase):
         with self.assertRaises(ValueError):
             pack_opi5.build_boot_args(rk.RK3588, 1, "x" * 1024)
 
+    def test_only_the_board_switches_on_its_drivers(self):
+        self.assertEqual(rk.RK3588.driver_args, "malum_rk3588=1")
+        self.assertEqual(rk.QEMU_VIRT.driver_args, "")  # QEMU has none of the hardware they would reach for
+
     def test_kernel_data_starts_above_the_ramdisk(self):
         size = 0x16400000
         top = struct.unpack_from("<Q", pack_opi5.build_boot_args(rk.RK3588, 1, "", size), 32)[0]
