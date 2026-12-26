@@ -104,6 +104,15 @@ tftpboot ${kernel_addr_r} opi5-probe.img
 booti ${kernel_addr_r} - ${fdtcontroladdr}
 ```
 
+## Run a board test unattended
+
+`scripts/opi5_test.sh <test-name> <seconds>` runs on the Mac that holds the serial adapter. It copies `build/work` to
+`homelab:/srv/tftp` (`TFTP_DEST`), opens the console at 115200 in a `screen` session, stops U-Boot, types the lines of
+`my_logs/<test-name>/commands.txt` and repeats each `tftpboot` until data arrives. It then leaves the last command,
+normally `booti`, running for `<seconds>`. Power on or reset the board when it asks. The log is
+`my_logs/<test-name>/screenlog.0`; the script's header lists the other settings. `my_logs/` is not committed, because
+the commands and logs hold local addresses.
+
 ## Kernel image
 
 `pack_opi5.py` packs XNU for all eight cores with no drivers, optionally with the IPSW's restore ramdisk. `--cpus N`
