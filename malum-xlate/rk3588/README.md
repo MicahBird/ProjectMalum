@@ -125,9 +125,9 @@ tftpboot 0x40000000 opi5-kernel.img
 booti 0x40000000 - ${fdtcontroladdr}
 ```
 
-The image must be loaded at `0x40000000`: it is flat, and each part is already at the address it runs from. On the board, the
-image without a ramdisk printed the EL2 stub's banner and XNU's log, and stopped at `Waiting on … IOMedia`. That run was
-on the A55, loaded over TFTP. The image with a ramdisk has not run on the board.
+The image must be loaded at `0x40000000`: it is flat, and each part is already at the address it runs from. Both images have run on the
+board, on the A55, loaded over TFTP. Without a ramdisk, XNU's log stops at `Waiting on … IOMedia`. With it, the restore
+environment reaches `CHECKPOINT BEGIN: … enable_usb` and waits there. Log times count from power-on, U-Boot included.
 
 The restore ramdisk has no shell. Its `launchd` starts Apple's restore daemon, which logs `CHECKPOINT` lines; with no
 drivers it can't reach any disk.
