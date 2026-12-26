@@ -28,6 +28,11 @@ bool g_flagm_default = false;   /* malum_flagm_patch was absent */
 bool g_shim_configured = false; /* configure_shim() has run */
 bool g_rosetta_default = true;  /* no malum_rosetta_cpu */
 
+#ifdef MALUM_RK3588
+constexpr bool kHasStatusObject = false; /* no MalumPi5Status on this board: the console has the report */
+#else
+constexpr bool kHasStatusObject = true;
+#endif
 constexpr uint32_t kRegistryProcs = 32u;
 constexpr uint32_t kRegistrySites = 16u;
 
@@ -53,7 +58,7 @@ void adopt(OSObject *dict, const char *key, OSObject *child) noexcept {
 }
 
 /* Cumulative counters since boot, as one dictionary. */
-void publish_registry(const State &st) noexcept {
+[[maybe_unused]] void publish_registry(const State &st) noexcept {
     auto *root = kpi_OSDictionary_withCapacity(8u);
     if (!root) return;
     put(root, "Total", peek(st.total));
@@ -130,7 +135,10 @@ void census_thread(void *) {
 void tick(uint32_t up_s, uint32_t dt_s) noexcept {
     State *st = __atomic_load_n(&g_state, __ATOMIC_ACQUIRE);
     if (!st || !g_prev) return;
-    if (report(*st, *g_prev, up_s, dt_s, [](const char *line) { klog("%s\n", line); })) publish_registry(*st);
+    const bool reported = report(*st, *g_prev, up_s, dt_s, [](const char *line) { klog("%s\n", line); });
+    if constexpr (kHasStatusObject) {
+        if (reported) publish_registry(*st);
+    }
 }
 
 bool start() noexcept {

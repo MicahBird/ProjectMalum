@@ -41,7 +41,7 @@ def build_el2(board: Board) -> bytes:
         elf, raw = Path(temp) / "el2.elf", Path(temp) / "el2.bin"
         subprocess.run(["aarch64-linux-gnu-gcc", "-ffreestanding", "-nostdlib", "-Os", "-Wall", "-Wextra", "-Werror",
                         "-mcpu=cortex-a76", "-mgeneral-regs-only", "-mstrict-align",
-                        f"-DMALUM_FDT_HANDOFF={FDT_HANDOFF_PA:#x}",
+                        f"-DMALUM_FDT_HANDOFF={FDT_HANDOFF_PA:#x}", "-DMALUM_REPORT_CLOCK",
                         *(["-DMALUM_UART_8250"] if board.uart_is_8250 else []),
                         *(["-DMALUM_CPU_AFF1"] if board.cores_in_aff1 else []),
                         "-Wl,--build-id=none", "-Wl,-T," + str(SRC / "malum_el2.ld"),

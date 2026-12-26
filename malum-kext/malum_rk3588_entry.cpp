@@ -18,6 +18,7 @@ extern "C" int malum_pi5_before_find_bsd_root(char *rootName, unsigned int rootN
         if (kpi_PE_parse_boot_argn("malum_rk3588", &on, sizeof(on)) && on == 1) {
             s_active = true;
             (void)malum::trap_census::configure_shim(); /* before userland starts */
+            (void)malum::trap_census::start();          /* only with boot-arg malum_trapstat */
             const bool nvme = malum::nvme::register_nvme();
             malum::klog("[MALUM-RK3588] NVMe %s\n", nvme ? "online" : "unavailable");
             malum::nvram::register_controller();

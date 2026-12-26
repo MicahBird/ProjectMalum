@@ -162,6 +162,38 @@ static inline uint64_t read_cntfrq(void) {
     return v;
 }
 
+#ifdef MALUM_REPORT_CLOCK
+/* This core's clock over 1 ms, from its cycle counter against the fixed system counter. Nothing here or in XNU
+ * sets the clock, so it is what the firmware left. The PMU registers are put back. */
+static void uart_report_clock(void) {
+    uint64_t pmcr, enabled, filter, cycles0, cycles1;
+    __asm__ volatile("mrs %0, pmcr_el0\nmrs %1, pmcntenset_el0\nmrs %2, pmccfiltr_el0"
+                     : "=r"(pmcr), "=r"(enabled), "=r"(filter));
+    __asm__ volatile("msr pmccfiltr_el0, %0\nmsr pmcntenset_el0, %1\nmsr pmcr_el0, %2\nisb" ::"r"(
+                         1ULL << 27) /* count at EL2 */,
+                     "r"(1ULL << 31), "r"(pmcr | 1ULL));
+    const uint64_t start = read_cntpct(), hz = read_cntfrq();
+    __asm__ volatile("mrs %0, pmccntr_el0" : "=r"(cycles0));
+    uint64_t now;
+    while ((now = read_cntpct()) - start < hz / 1000ULL) {
+    }
+    __asm__ volatile("mrs %0, pmccntr_el0" : "=r"(cycles1));
+    if (!(enabled & (1ULL << 31))) __asm__ volatile("msr pmcntenclr_el0, %0" ::"r"(1ULL << 31));
+    __asm__ volatile("msr pmcr_el0, %0\nmsr pmccfiltr_el0, %1\nisb" ::"r"(pmcr), "r"(filter));
+
+    uint64_t mhz = (cycles1 - cycles0) * hz / (now - start) / 1000000ULL;
+    char digits[21];
+    int i = 20;
+    digits[20] = '\0';
+    do
+        digits[--i] = (char)('0' + mhz % 10ULL);
+    while ((mhz /= 10ULL) != 0ULL);
+    uart_puts(" clock=");
+    uart_puts(digits + i);
+    uart_puts("MHz");
+}
+#endif
+
 #ifdef TARGET_PI5
 static inline uint64_t read_cntv_ctl(void) {
     uint64_t v = 0;
@@ -733,6 +765,9 @@ void el2_secondary_main(uint64_t cpu_id) {
     __asm__ volatile("mrs %0, midr_el1" : "=r"(midr));
     uart_puts(" MIDR=");
     uart_hex(midr); /* which kind of core this is */
+#ifdef MALUM_REPORT_CLOCK
+    uart_report_clock();
+#endif
     uart_puts("\n");
     g_cpu_online_logged[cpu_id] = 1u;
 #else
@@ -794,7 +829,12 @@ void el2_main(void) {
     __asm__ volatile("mrs %0, cntfrq_el0" : "=r"(cntfrq));
     uart_puts("[PI5-M27-EL2] MIDR="); uart_hex(midr);
     uart_puts(" MMFR0="); uart_hex(mmfr0);
-    uart_puts(" CNTFRQ="); uart_hex(cntfrq); uart_puts("\n");
+    uart_puts(" CNTFRQ=");
+    uart_hex(cntfrq);
+#ifdef MALUM_REPORT_CLOCK
+    uart_report_clock();
+#endif
+    uart_puts("\n");
 
     el2_setup_cpu(0);
 #ifdef MALUM_EL2_RAMDISK_CHECK

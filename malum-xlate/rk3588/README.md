@@ -169,6 +169,8 @@ real-time worker thread; the speed with them has not been measured.
 
 A load test of eight processes hashing in loops had not finished when it was given up, so sustained load on all
 cores has not passed. Why is not known yet.
+To help find out, the EL2 stub prints each core's clock as it starts (`clock=...MHz`, measured over 1 ms), and the
+boot-arg `malum_trapstat=1` makes the [trap census](../../malum-kext/README.md) report on the console.
 
 SSH needs an image built with `malum-install ... --ssh-key <public key>`.
 
