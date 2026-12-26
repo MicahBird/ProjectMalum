@@ -70,6 +70,7 @@ def build_device_tree(template: bytes, board: Board, trustcache_size: int, ramdi
         dt.put(chosen, "root-matching", ROOT_MATCH_SYSTEM)
     bank = empty_bank(NVRAMBootSpec(format="chrp-v2", bank_size=0x4000, bank_count=1, common_end=0x2000))
     dt.put(chosen, "nvram-proxy-data", bank)
+    dt.put(chosen, "malum-nvram-bank", bank)  # the kext's controller starts from this
     for name, value in (("bank-size", 0x4000), ("bank-count", 1), ("current-bank", 0), ("total-size", 0x4000)):
         dt.put(chosen, f"nvram-{name}", struct.pack("<I", value))
     dt.set("/device-tree/memory", "reg", struct.pack("<QQ", PHYS_BASE, board.mem_size))

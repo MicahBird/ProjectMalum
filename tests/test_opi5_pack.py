@@ -121,6 +121,11 @@ class RootFromDisk(unittest.TestCase):
         self.assertEqual(self.built(True).get(chosen, "root-matching"), pack_opi5.ROOT_MATCH_SYSTEM)
         self.assertNotIn("root-matching", self.built(False).nodes[chosen])
 
+    def test_the_kext_gets_the_nvram_bank_macos_gets(self):
+        dt, chosen = self.built(False), "/device-tree/chosen"
+        self.assertEqual(dt.get(chosen, "malum-nvram-bank"), dt.get(chosen, "nvram-proxy-data"))
+        self.assertEqual(len(dt.get(chosen, "malum-nvram-bank")), 0x4000)
+
     def test_a_disk_and_a_ramdisk_root_exclude_each_other(self):
         with self.assertRaisesRegex(ValueError, "either the ramdisk or the installed system"):
             pack_opi5.pack(b"", b"", b"", b"", rk.RK3588, "", ramdisk=b"x", root_system=True)

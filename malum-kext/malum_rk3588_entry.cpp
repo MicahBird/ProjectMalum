@@ -2,6 +2,7 @@
  * malum_pi5_entry.cpp. Does nothing without boot-arg malum_rk3588=1, which pack_opi5.py adds for the board. */
 
 #include "nvme_bcm2712.hpp"
+#include "nvram_controller.hpp"
 #include "trap_census.hpp"
 #include "vma2_kpi.hpp"
 
@@ -18,9 +19,13 @@ extern "C" int malum_pi5_before_find_bsd_root(char *rootName, unsigned int rootN
             (void)malum::trap_census::configure_shim(); /* before userland starts */
             const bool nvme = malum::nvme::register_nvme();
             malum::klog("[MALUM-RK3588] NVMe %s\n", nvme ? "online" : "unavailable");
+            malum::nvram::register_controller();
         }
     }
     const int status = kpi_IOFindBSDRoot(rootName, rootNameSize, rootDev, flags);
-    if (s_active) malum::nvme::root_device_resolved();
+    if (s_active) {
+        malum::nvme::root_device_resolved();
+        if (status == 0 && rootName && rootNameSize) malum::nvram::root_device_resolved(rootName);
+    }
     return status;
 }

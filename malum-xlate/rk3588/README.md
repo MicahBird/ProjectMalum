@@ -143,6 +143,13 @@ early boot and started system services, with no panic or NVMe error. It created 
 There is no network, USB or display driver yet, so nothing can log in. `mobileactivationd` crashed repeatedly, which
 [is expected without an NVRAM controller](../../docs/DAEMON-DIET.md#labels-launchd-wont-disable).
 
+## NVRAM
+
+The same kext step adds the Pi's NVRAM controller, which `mobileactivationd` needs, and its copy on the startup disk
+(`PI5NVRAM.BIN` on the installer's boot partition). This board has no halt hook yet, so only what the 5 s save thread
+has written survives a power cut or restart. In QEMU the controller registers and macOS uses it; not yet run on the
+board.
+
 ## Kernel image
 
 `pack_opi5.py` packs XNU for all eight cores, with no drivers unless the NVMe step above ran, optionally with the IPSW's restore ramdisk. `--cpus N`

@@ -14,7 +14,7 @@ IOKit drivers for the Pi 5's BCM2712 and RP1 hardware. We build them as freestan
 | `nvme_bcm2712.cpp/.hpp`, `nvme_msix.hpp`, `nvme_smart.hpp`, `nvme_smart_uc.cpp/.hpp` | NVMe 1.4+ on PCIe1 as an `IOBlockStorageDevice`: 64-bit PRP DMA, TRIM/DSM, CSTS.CFS reset recovery, periodic SMART telemetry in the IORegistry. There's also an `IOUserClient` for `NVMeSMARTLib.plugin` (client type 12, selectors 0/1/5/18, `copyout` checked). |
 | `pcie_bcm2712.cpp/.hpp` | PCIe1 root complex bring-up for the external PCIe connector when the bootloader left it down: resets, windows, 54 MHz PHY setup, PERST# and link training, then BAR0 assignment. It follows the BCM2712 path of Linux `pcie-brcmstb.c` (raspberrypi/linux rpi-6.12.y). The generation comes from `pi5_pcie_gen=1..3`, else `dtparam=pciex1_gen`, else Gen 2. |
 | `nvme_port_bcm2712.hpp`, `nvme_port_rk3588.hpp` | The board's side of `nvme_bcm2712.cpp`, which both boards build despite its name: link and BAR setup, config space, DMA addresses. The RK3588 one keeps the setup U-Boot's `pci enum` made. |
-| `malum_rk3588_entry.cpp`, `kext_runtime.cpp` | Orange Pi 5 entry point (`--board rk3588`, boot-arg `malum_rk3588=1`, NVMe only), and what both entry points share: `memcpy`, `memset` and the logging trampoline. |
+| `malum_rk3588_entry.cpp`, `kext_runtime.cpp` | Orange Pi 5 entry point (`--board rk3588`, boot-arg `malum_rk3588=1`, NVMe and NVRAM), and what both entry points share: `memcpy`, `memset` and the logging trampoline. |
 | `pcie2_diag.hpp`, `pcie2_diag_log.cpp/.hpp` | PCIe2 (the RP1 link) diagnostics, read-only. Logs the root complex's status, MISC/UBUS control and timeouts, AXI error data and QoS maps, the root port's command and status, the PCIe capability control/status registers and AER, as `[MALUM-PCIE2]` lines, once before the RP1 drivers start and once after. A summary line says whether UBUS error replies are suppressed (if not, an RP1 fault can become an SError) and whether any error bits are latched. The snapshot code only gets a read method, so it can't write. Off with `malum_pcie2_diag=0`. |
 | `cpu_report.cpp/.hpp` | CPU operating points. Publishes the ARM frequency operating points (`voltage-states5-sram` on `IODeviceTree:/pmgr`) and an `IOStateReporter` (`MalumCPUClock`, `CPU Stats` / `PCPU`) that updates on every ARM clock acknowledgement, so Activity Monitor and Stats see all 4 cores and the live clock. |
 | `vc_mailbox.cpp/.hpp` | VideoCore property mailbox: firmware clock control (`V3D` and `ARM` frequency), `gencmd` queries, power domains, die temperature, framebuffer allocation and a 1 s thermal watchdog that also runs the fan. |
@@ -45,7 +45,7 @@ These are the kext's defaults. Your packed image can already set some, like `mal
 | Argument | Default | Effect |
 |---|---|---|
 | `malum_pi5` | `0` | `1` runs the Pi hardware stages before root discovery. |
-| `malum_rk3588` | `0` | `1` runs the Orange Pi 5 stages (NVMe) before root discovery. `pack_opi5.py` adds it for the board. |
+| `malum_rk3588` | `0` | `1` runs the Orange Pi 5 stages (NVMe, NVRAM) before root discovery. `pack_opi5.py` adds it for the board. |
 | `malum_bootdev` | `1` | `0` turns off firmware-FDT `root=PARTUUID` matching and holding back non-startup disks before root. |
 | `pi5_arm_mhz` | `0` | ARM target in MHz. Zero picks the firmware maximum. Positive values are clamped to the firmware limits. |
 | `pi5_v3d_mhz` | `0` | V3D target in MHz. Same limits and same zero rule as ARM. |
