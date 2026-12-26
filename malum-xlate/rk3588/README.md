@@ -157,7 +157,11 @@ The same kext step adds a driver for the board's MAC (`eth_rk3588_gmac.cpp`). It
 network before `booti`: pins, clock sources, RGMII delays and the PHY's negotiation are U-Boot's, and the driver
 only releases the MAC from the reset U-Boot leaves it in. The MAC address is the one U-Boot puts in its device tree;
 the EL2 stub saves that tree's address for the kext. It is polled, copies every frame and offers macOS no offloads,
-so it is far from the port's full speed. Not yet run on the board.
+so it is far from the port's full speed.
+
+On the board the link came up at 1000 Mbps full duplex, macOS took an address by DHCP and SSH worked, with eight
+cores and the drive's volumes visible. No frame was dropped in that short session. Throughput, data integrity under
+load and replugging the cable have not been tested.
 
 SSH needs an image built with `malum-install ... --ssh-key <public key>`.
 
