@@ -48,7 +48,15 @@
 #define SHIM_ABI_NO_RELAY_PA (SHIM_ABI_PA + 64ULL)
 #define RAMDISK_PA 0x48400000ULL       /* malum_pack.py RD_PA */
 #define RAMDISK_STAGE_PA 0x08000000ULL /* malum_pack.py INITRD_STAGE_PA */
+#ifdef MALUM_CPU_AFF1
+/* RK3588: cores differ in MPIDR Aff1, and the kernel sees each core's own MPIDR, which GICv3 redistributors and
+ * SGIs go by. A core's index here is its Aff1. */
+#define MAX_CPUS 8
+#define CPU_AFF_SHIFT 8
+#else
 #define MAX_CPUS        4
+#define CPU_AFF_SHIFT 0
+#endif
 
 #define HCR_IMO   (1ULL << 4)
 #define HCR_VI    (1ULL << 7)
@@ -128,7 +136,7 @@ static uint32_t g_unhandled_el0_logs = 0;
 static inline uint64_t el2_current_cpu(void) {
     uint64_t vmpidr = 0;
     __asm__ volatile("mrs %0, vmpidr_el2" : "=r"(vmpidr));
-    uint64_t cpu = vmpidr & 0xffULL;
+    uint64_t cpu = (vmpidr >> CPU_AFF_SHIFT) & 0xffULL;
     return (cpu < MAX_CPUS) ? cpu : 0ULL;
 }
 
@@ -139,7 +147,6 @@ static inline void el2_relay_clear(uint64_t cpu) {
     }
 }
 
-#ifdef TARGET_PI5
 static inline uint64_t read_cntpct(void) {
     uint64_t v = 0;
     __asm__ volatile("isb\nmrs %0, cntpct_el0" : "=r"(v));
@@ -152,6 +159,7 @@ static inline uint64_t read_cntfrq(void) {
     return v;
 }
 
+#ifdef TARGET_PI5
 static inline uint64_t read_cntv_ctl(void) {
     uint64_t v = 0;
     __asm__ volatile("mrs %0, cntv_ctl_el0" : "=r"(v));
@@ -370,7 +378,13 @@ static void el2_setup_cpu(uint64_t cpu_id) {
     __asm__ volatile("msr cntvoff_el2, %0" :: "r"(0ULL));
     __asm__ volatile("msr cptr_el2, %0" :: "r"(0x33ffULL));
     __asm__ volatile("msr vpidr_el2, %0" :: "r"(midr));
+#ifdef MALUM_CPU_AFF1
+    uint64_t mpidr = 0;
+    __asm__ volatile("mrs %0, mpidr_el1" : "=r"(mpidr));
+    __asm__ volatile("msr vmpidr_el2, %0" ::"r"(mpidr));
+#else
     __asm__ volatile("msr vmpidr_el2, %0" :: "r"(0x80000000ULL | cpu_id));
+#endif
 #ifdef TARGET_PI5
     /* Enable this core's banked GIC-400 PPI 27 (virtual timer), SGIs 0..15 and CPU interface. */
     volatile uint32_t *gicd = (volatile uint32_t *)GICD_BASE;
@@ -402,7 +416,7 @@ static void el2_setup_cpu(uint64_t cpu_id) {
     __asm__ volatile("isb");
 }
 
-#ifdef TARGET_PI5
+#if defined(TARGET_PI5) || defined(MALUM_CPU_AFF1)
 /* Clean physical address range [pa, pa+len) from CPU0's PIPT L1/L2/L3 caches to PoC
  * so secondary Cortex-A76 cores starting with SCTLR_EL1.M=0 (non-cacheable) see
  * CPU0's ResetHandlerData, CpuDataEntries, cpu_data_t, const_boot_args, and cpu_ttep! */
@@ -528,7 +542,10 @@ void el2_handle_sync(TrapFrame *tf) {
 #endif
         } else if (fid == 0xc4000003ULL) {
             /* PSCI_CPU_ON(target_mpidr, entry_pa, context_id) */
-            uint64_t target = tf->x[1] & 0xffULL;
+            uint64_t target = (tf->x[1] >> CPU_AFF_SHIFT) & 0xffULL;
+#ifdef MALUM_CPU_AFF1
+            if (tf->x[1] != target << CPU_AFF_SHIFT) target = MAX_CPUS; /* not one of ours */
+#endif
             uint64_t entry  = tf->x[2];
             uint64_t ctx    = tf->x[3];
             uart_puts("[EL2 SMP] PSCI_CPU_ON cpu="); uart_hex(target);
@@ -542,9 +559,12 @@ void el2_handle_sync(TrapFrame *tf) {
                 /* Wake secondary CPU via firmware/QEMU PSCI SMC into our EL2 trampoline */
                 __asm__ volatile("dc civac, %0\ndc civac, %1\ndsb sy"
                                  :: "r"(&g_cpu_ctx[target]), "r"(&g_cpu_entry[target]) : "memory");
-#ifdef TARGET_PI5
+#if defined(TARGET_PI5)
                 el2_flush_xnu_smp_handoff();
                 uint64_t psci_mpidr = target << MALUM_PSCI_AFF_SHIFT;
+#elif defined(MALUM_CPU_AFF1)
+                el2_flush_xnu_smp_handoff();
+                uint64_t psci_mpidr = tf->x[1];
 #else
                 uint64_t psci_mpidr = target;
 #endif
@@ -690,7 +710,7 @@ void el2_secondary_main(uint64_t cpu_id) {
     __asm__ volatile("dmb ish" ::: "memory");
     uint64_t entry = g_cpu_entry[cpu_id];
     uint64_t ctx   = g_cpu_ctx[cpu_id];
-#ifdef TARGET_PI5
+#if defined(TARGET_PI5) || defined(MALUM_CPU_AFF1)
     /* Let the caller finish its line first, so that this CPU's lines stay readable. At most 20 ms. */
     for (uint64_t start = read_cntpct();
          !g_cpu_on_logged[cpu_id] && read_cntpct() - start < read_cntfrq() / 50ULL;)

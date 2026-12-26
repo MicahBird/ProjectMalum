@@ -16,45 +16,48 @@ import pack_opi5  # noqa: E402
 from test_appledt_nvram import node, prop  # noqa: E402
 
 CC, OBJCOPY = "aarch64-linux-gnu-gcc", "aarch64-linux-gnu-objcopy"
-VB = 0xfffffe000a7f9000  # any base below the patched addresses
+VB = 0xfffffe0009ed0000  # at or below every patched address
+PATCHES = rk.SERIAL_PATCHES + rk.AFF1_PATCHES
 
 
-def serial_code() -> bytearray:
-    kc = bytearray(0x1000)
-    for va, orig, _ in rk.SERIAL_PATCHES:
+def kernel_code() -> bytearray:
+    kc = bytearray(max(va for va, _, _ in PATCHES) - VB + 0x100)
+    for va, orig, _ in PATCHES:
         struct.pack_into(f"<{len(orig)}I", kc, va - VB, *orig)
     return kc
 
 
-class SerialPatches(unittest.TestCase):
+class KernelPatches(unittest.TestCase):
     def test_patches_replace_only_their_words(self):
-        kc = serial_code()
-        expected = bytearray(kc)
-        for va, _, new in rk.SERIAL_PATCHES:
-            struct.pack_into(f"<{len(new)}I", expected, va - VB, *new)
-        rk.patch_serial(kc, VB)
-        self.assertEqual(kc, expected)
+        for board, patches in ((rk.RK3588, PATCHES), (rk.QEMU_VIRT, ())):
+            kc = kernel_code()
+            expected = bytearray(kc)
+            for va, _, new in patches:
+                struct.pack_into(f"<{len(new)}I", expected, va - VB, *new)
+            rk.patch_kernel(kc, VB, board)
+            self.assertEqual(kc, expected)
 
     def test_a_different_kernel_is_left_untouched(self):
-        for va, _, _ in rk.SERIAL_PATCHES:
-            kc = serial_code()
+        for va, _, _ in PATCHES:
+            kc = kernel_code()
             kc[va - VB] ^= 1
             before = bytes(kc)
             with self.subTest(va=hex(va)), self.assertRaises(ValueError):
-                rk.patch_serial(kc, VB)
+                rk.patch_kernel(kc, VB, rk.RK3588)
             self.assertEqual(bytes(kc), before)
 
     @unittest.skipUnless(shutil.which(CC) and shutil.which(OBJCOPY), f"needs {CC} and {OBJCOPY}")
     def test_replacement_words_are_the_intended_instructions(self):
         source = ("ret\n"
                   "ldr w8, [x8, #0x14]\nubfx w0, w8, #5, #1\nnop\n"  # 8250 LSR.THRE
-                  "ldr w8, [x8, #0x14]\nand w0, w8, #1\nnop\n")  # 8250 LSR.DR
+                  "ldr w8, [x8, #0x14]\nand w0, w8, #1\nnop\n"  # 8250 LSR.DR
+                  "and x0, x15, #0xffff\n")  # MPIDR Aff1:Aff0
         with TemporaryDirectory() as temp:
             obj, raw = Path(temp) / "a.o", Path(temp) / "a.bin"
             subprocess.run([CC, "-c", "-x", "assembler", "-", "-o", str(obj)], input=source, text=True, check=True)
             subprocess.run([OBJCOPY, "-O", "binary", "-j", ".text", str(obj), str(raw)], check=True)
             code = raw.read_bytes()
-        words = [word for _, _, new in rk.SERIAL_PATCHES for word in new]
+        words = [word for _, _, new in PATCHES for word in new]
         self.assertEqual(list(struct.unpack(f"<{len(code) // 4}I", code)), words)
 
 
@@ -65,7 +68,7 @@ def template() -> appledt.DeviceTree:
     reg = prop("reg", bytes(16))
     arm_io = named("arm-io", prop("ranges", bytes(24)), kids=[
         named(n, reg) for n in ("uart0", "gic", "pl031-rtc", "gfx", "pvpanic")])
-    cpus = named("cpus", kids=[named(f"cpu{i}", prop("state", b"waiting\0")) for i in range(6)])
+    cpus = named("cpus", kids=[named(f"cpu{i}", prop("state", b"waiting\0")) for i in range(10)])
     return appledt.DeviceTree(named("device-tree", prop("clock-frequency", bytes(4)), kids=[
         arm_io, cpus, named("product", prop("product-name", b"x\0"), prop("product-description", b"x\0")),
         named("port-virtual-1")]))
@@ -95,11 +98,15 @@ class DeviceTreeEdits(unittest.TestCase):
                                  [board.gicd_pa, board.gicr_pa, board.its_pa])
                 self.assertEqual(self.physical(dt, "/device-tree/arm-io/pl031-rtc"), [(board.rtc_pa, 0x1000)])
 
-    def test_one_running_core_and_no_virtual_devices(self):
+    def test_cores_carry_their_real_affinity_and_no_virtual_devices(self):
         dt = template()
         rk.describe_machine(dt, rk.RK3588)
-        self.assertEqual(dt.children["/device-tree/cpus"], ["/device-tree/cpus/cpu0"])
-        self.assertEqual(dt.get("/device-tree/cpus/cpu0", "state"), b"running\0")
+        cpus = [f"/device-tree/cpus/cpu{i}" for i in range(8)]
+        self.assertEqual(dt.children["/device-tree/cpus"], cpus)
+        for i, cpu in enumerate(cpus):
+            self.assertEqual(dt.get(cpu, "reg"), struct.pack("<I", i << 8))
+            self.assertEqual(dt.get(cpu, "cpu-id"), struct.pack("<I", i))
+            self.assertEqual(dt.get(cpu, "state"), b"running\0" if i == 0 else b"waiting\0")
         for gone in ("/device-tree/arm-io/gfx", "/device-tree/arm-io/pvpanic", "/device-tree/port-virtual-1"):
             self.assertNotIn(gone, dt.nodes)
 

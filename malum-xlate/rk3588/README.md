@@ -106,7 +106,8 @@ booti ${kernel_addr_r} - ${fdtcontroladdr}
 
 ## Kernel image
 
-`pack_opi5.py` packs XNU for one Cortex-A55 core with no drivers, optionally with the IPSW's restore ramdisk. Make `vma2_arm64_e.img` with
+`pack_opi5.py` packs XNU for all eight cores with no drivers, optionally with the IPSW's restore ramdisk. `--cpus N`
+takes only the first N: 1 to 4 are Cortex-A55, 5 to 8 add the A76s. Make `vma2_arm64_e.img` with
 steps 1 and 2 of [Build and boot](../README.md) (not the Pi 5 drivers of step 3), then:
 
 ```sh
@@ -126,19 +127,23 @@ booti 0x40000000 - ${fdtcontroladdr}
 ```
 
 The image must be loaded at `0x40000000`: it is flat, and each part is already at the address it runs from. Both images have run on the
-board, on the A55, loaded over TFTP. Without a ramdisk, XNU's log stops at `Waiting on … IOMedia`. With it, the restore
+board with one A55 core, loaded over TFTP. More than one core has not run on the board. Without a ramdisk, XNU's log stops at `Waiting on … IOMedia`. With it, the restore
 environment reaches `CHECKPOINT BEGIN: … enable_usb` and waits there. Log times count from power-on, U-Boot included.
 
 The restore ramdisk has no shell. Its `launchd` starts Apple's restore daemon, which logs `CHECKPOINT` lines; with no
 drivers it can't reach any disk.
 
+- XNU sees each core's real `MPIDR_EL1` (cores differ in `Aff1`), since its GICv3 driver matches redistributors and
+  addresses SGIs by it. One patch widens the reset path's `Aff0`-only core lookup.
+- XNU here expects identical cores. How it schedules across A55 and A76 has not been measured.
 - Memory is `0x42f04000`–`0xdef04000` (2.4 GiB), below the first range Linux reports as reserved. The rest is unused.
 - The wall clock does not advance: RK3588 has no PL031, so XNU's driver reads a page of zeros.
 - XNU only has a PL011 driver that this platform matches, so `board_rk3588.py` rewrites its init, transmit-ready and
   receive-ready routines for the 8250. U-Boot's line settings stay. Transmit has run on the board; receive has not.
 
 `--qemu-virt` packs the same layout for QEMU's `virt` machine, without the serial patches. That image boots XNU on an
-emulated A55. Without a ramdisk it reaches the wait for a root device with one or two GIC security states (with two,
+emulated A55 with up to four cores numbered in `Aff0`. Two cores at affinities `0` and `0x100`, the board's shape, also
+reach the restore environment; that used QEMU's 17th core and a test script not in the repository. Without a ramdisk it reaches the wait for a root device with one or two GIC security states (with two,
 after the test-only flash patches in `boot_vma2_qemu.py`). With the ramdisk and one state, the restore environment runs
 as far as enabling USB. QEMU's own device tree sits at `0x40000000`, so it can't load the flat file
 whole; load the parts at their addresses.

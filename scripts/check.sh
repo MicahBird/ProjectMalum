@@ -93,7 +93,7 @@ for target in pi5 qemu opi5; do
     if [ "$target" = "pi5" ]; then
         extra_defs=(-DTARGET_PI5)
     elif [ "$target" = "opi5" ]; then
-        extra_defs=(-DMALUM_UART_8250)
+        extra_defs=(-DMALUM_UART_8250 -DMALUM_CPU_AFF1)
     fi
     aarch64-linux-gnu-gcc -ffreestanding -nostdlib -Os -Wall -Wextra -Werror \
         -mcpu=cortex-a76 ${extra_defs[@]+"${extra_defs[@]}"} \

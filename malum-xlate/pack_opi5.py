@@ -5,12 +5,13 @@ The image is flat: every part sits at its final physical address relative to the
 nothing is copied at boot. At U-Boot's prompt:
     tftpboot 0x40000000 opi5-kernel.img
     booti 0x40000000 - ${fdtcontroladdr}
-It holds one core and no drivers. With --ramdisk, XNU roots from the IPSW's restore ramdisk and runs its launchd;
+It holds no drivers. With --ramdisk, XNU roots from the IPSW's restore ramdisk and runs its launchd;
 without it, XNU waits for a root device.
 """
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import os
 import struct
 import subprocess
@@ -19,7 +20,7 @@ from pathlib import Path
 
 from appledt import DeviceTree
 from board_bcm2712 import BA_PA, DT_PA, EL2_PA, KC_PA, PHYS_BASE, RD_PA, TC_PA, VIRT_BASE  # the EL2 stub's layout
-from board_rk3588 import QEMU_VIRT, RK3588, Board, describe_machine, patch_serial
+from board_rk3588 import QEMU_VIRT, RK3588, Board, describe_machine, patch_kernel
 from extract_ipsw import apfs_from_disk, unwrap_im4p
 from nvram import NVRAMBootSpec, empty_bank
 
@@ -38,6 +39,7 @@ def build_el2(board: Board) -> bytes:
         subprocess.run(["aarch64-linux-gnu-gcc", "-ffreestanding", "-nostdlib", "-Os", "-Wall", "-Wextra", "-Werror",
                         "-mcpu=cortex-a76", "-mgeneral-regs-only", "-mstrict-align",
                         *(["-DMALUM_UART_8250"] if board.uart_is_8250 else []),
+                        *(["-DMALUM_CPU_AFF1"] if board.cores_in_aff1 else []),
                         "-Wl,--build-id=none", "-Wl,-T," + str(SRC / "malum_el2.ld"),
                         str(SRC / "malum_el2.S"), str(SRC / "malum_el2.c"), "-o", str(elf)], check=True)
         subprocess.run(["aarch64-linux-gnu-objcopy", "-O", "binary", str(elf), str(raw)], check=True)
@@ -106,8 +108,7 @@ def layout(parts: dict[int, bytes]) -> bytes:
 def pack(kernel: bytes, template: bytes, trustcache: bytes, el2: bytes, board: Board, cmdline: str,
          ramdisk: bytes | None = None) -> bytes:
     kc = bytearray(kernel)
-    if board.uart_is_8250:
-        patch_serial(kc, KERNEL_VB)
+    patch_kernel(kc, KERNEL_VB, board)
     if trustcache[:1] == b"0":  # IM4P
         trustcache = unwrap_im4p(trustcache)
     tc = struct.pack("<II", 1, 8) + trustcache
@@ -130,11 +131,16 @@ def main() -> None:
     ap.add_argument("--device-tree", type=Path, default=DOWNLOADS / "DeviceTree.vma2macosap.bin")
     ap.add_argument("--trustcache", type=Path, required=True, help="a TrustCache from the IPSW, raw or IM4P")
     ap.add_argument("--ramdisk", type=Path, help="the IPSW's restore ramdisk, as extract_ipsw.py --ramdisk writes it")
+    ap.add_argument("--cpus", type=int, help="use only the first N cores (default: all of the board's)")
     ap.add_argument("--boot-args", default=BOOT_ARGS)
     ap.add_argument("--out", type=Path, default=WORK / "opi5-kernel.img")
     ap.add_argument("--qemu-virt", action="store_true", help="pack for QEMU's virt machine instead of the board")
     args = ap.parse_args()
     board = QEMU_VIRT if args.qemu_virt else RK3588
+    if args.cpus is not None:
+        if not 1 <= args.cpus <= len(board.cpus):
+            ap.error(f"--cpus takes 1 to {len(board.cpus)}")
+        board = dataclasses.replace(board, cpus=board.cpus[:args.cpus])
     image = pack(args.kernel.read_bytes(), args.device_tree.read_bytes(), args.trustcache.read_bytes(),
                  build_el2(board), board, args.boot_args, args.ramdisk.read_bytes() if args.ramdisk else None)
     args.out.parent.mkdir(parents=True, exist_ok=True)

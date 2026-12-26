@@ -1,4 +1,4 @@
-"""The Orange Pi 5 (RK3588S) half of pack_opi5.py: addresses, DeviceTree edits and XNU's serial routines."""
+"""The Orange Pi 5 (RK3588S) half of pack_opi5.py: addresses, DeviceTree edits and kernel patches."""
 from __future__ import annotations
 
 import struct
@@ -15,21 +15,26 @@ class Board:
     mmio_size: int
     gicd_pa: int
     gicr_pa: int
+    gicr_size: int  # 128 KiB per core
     its_pa: int
     rtc_pa: int
     mem_size: int
+    cpus: tuple[int, ...]  # MPIDR affinities, boot core first
+    cores_in_aff1: bool
 
 
 # GIC-600 and UART2 as in the board's own DeviceTree. MMIO starts at 0xf0000000, so memory stops short of it; the
 # rest of the board's RAM is not used yet. RK3588 has no PL031: XNU's driver is pointed at a page of zeros below
 # dram-base that the image carries, so wall-clock time does not advance.
 RK3588 = Board(uart_pa=0xfeb50000, uart_is_8250=True, mmio_pa=0xf0000000, mmio_size=0x10000000,
-               gicd_pa=0xfe600000, gicr_pa=0xfe680000, its_pa=0xfe640000,
-               rtc_pa=0x42000000, mem_size=0x9C000000)
+               gicd_pa=0xfe600000, gicr_pa=0xfe680000, gicr_size=0x100000,
+               its_pa=0xfe640000,
+               rtc_pa=0x42000000, mem_size=0x9C000000,
+               cpus=tuple(core << 8 for core in range(8)), cores_in_aff1=True)  # 4 x A55, then 4 x A76
 # QEMU -M virt, to test the image's layout and DeviceTree without a board.
 QEMU_VIRT = Board(uart_pa=0x09000000, uart_is_8250=False, mmio_pa=0x08000000,
-                  mmio_size=0x38000000, gicd_pa=0x08000000, gicr_pa=0x080a0000,
-                  its_pa=0x08080000, rtc_pa=0x09010000, mem_size=0x9C000000)
+                  mmio_size=0x38000000, gicd_pa=0x08000000, gicr_pa=0x080a0000, gicr_size=0xf60000,
+                  its_pa=0x08080000, rtc_pa=0x09010000, mem_size=0x9C000000, cpus=(0, 1, 2, 3), cores_in_aff1=False)
 
 COUNTER_HZ = 24_000_000
 # vma2's virtual devices. Left in, their drivers would touch whatever is at those addresses.
@@ -45,21 +50,25 @@ def remove_node(dt: DeviceTree, parent: str, name: str) -> None:
 
 
 def describe_machine(dt: DeviceTree, board: Board) -> None:
-    """Turn the vma2 template into one core of an Orange Pi 5."""
+    """Turn the vma2 template into an Orange Pi 5 with board.cpus."""
     dt.set("/device-tree/product", "product-name", b"Orange Pi 5\x00")
     dt.set("/device-tree/product", "product-description", b"Orange Pi 5 running Project Malum\x00")
     dt.put("/device-tree/product", "product-soc-name", b"Rockchip RK3588S\x00")
     dt.set_u32("/device-tree", "clock-frequency", COUNTER_HZ)
 
-    # One core for now, the Cortex-A55 that U-Boot runs on.
-    if "/device-tree/cpus/cpu0" not in dt.nodes:
-        raise ValueError("Missing cpu0 in the vma2 DeviceTree")
-    for i in range(1, 32):
+    # XNU matches a core's "reg" against MPIDR_EL1, and its GIC driver does the same with each redistributor.
+    cpus = [f"/device-tree/cpus/cpu{i}" for i in range(len(board.cpus))]
+    if not all(cpu in dt.nodes for cpu in cpus):
+        raise ValueError(f"The vma2 DeviceTree has no {len(cpus)} CPU nodes")
+    for i in range(len(cpus), 32):
         remove_node(dt, "/device-tree/cpus", f"cpu{i}")
-    dt.set("/device-tree/cpus/cpu0", "state", b"running\x00")
-    for name in ("timebase-frequency", "fixed-frequency"):
-        dt.put_u64("/device-tree/cpus/cpu0", name, COUNTER_HZ)
-    dt.put_u64("/device-tree/cpus/cpu0", "clock-frequency", 1_800_000_000)
+    for i, (cpu, affinity) in enumerate(zip(cpus, board.cpus)):
+        dt.set_u32(cpu, "reg", affinity)
+        dt.set_u32(cpu, "cpu-id", i)
+        dt.set(cpu, "state", b"running\x00" if i == 0 else b"waiting\x00")
+        for name in ("timebase-frequency", "fixed-frequency"):
+            dt.put_u64(cpu, name, COUNTER_HZ)
+        dt.put_u64(cpu, "clock-frequency", 1_800_000_000)
 
     # XNU takes the first range as the SoC's registers; its base must not be 0. A PL031 stand-in outside that
     # window gets a second range.
@@ -77,7 +86,7 @@ def describe_machine(dt: DeviceTree, board: Board) -> None:
 
     # XNU picks its serial routines by "arm,pl011"; patch_serial() makes those drive the 8250.
     reg("/device-tree/arm-io/uart0", (board.uart_pa, 0x1000))
-    reg("/device-tree/arm-io/gic", (board.gicd_pa, 0x10000), (board.gicr_pa, 0x100000), (board.its_pa, 0x20000))
+    reg("/device-tree/arm-io/gic", (board.gicd_pa, 0x10000), (board.gicr_pa, board.gicr_size), (board.its_pa, 0x20000))
     reg("/device-tree/arm-io/pl031-rtc", (board.rtc_pa, 0x1000))
     for name in ABSENT_NODES:
         remove_node(dt, "/device-tree/arm-io", name)
@@ -98,11 +107,17 @@ SERIAL_PATCHES = (
 )
 
 
-def patch_serial(kc: bytearray, virt_base: int) -> None:
-    """Rewrite the serial routines; refuse any kernel whose words differ, before changing anything."""
-    for va, orig, _ in SERIAL_PATCHES:
+# The reset path finds a waking core's data by MPIDR Aff0 alone, which is 0 on every RK3588 core. XNU's other
+# lookups use Aff1 and Aff0: and x0, x15, #0xff -> and x0, x15, #0xffff
+AFF1_PATCHES = ((0xfffffe0009ed0414, (0x92401de0,), (0x92403de0,)),)
+
+
+def patch_kernel(kc: bytearray, virt_base: int, board: Board) -> None:
+    """Apply the board's patches; refuse any kernel whose words differ, before changing anything."""
+    patches = (SERIAL_PATCHES if board.uart_is_8250 else ()) + (AFF1_PATCHES if board.cores_in_aff1 else ())
+    for va, orig, _ in patches:
         got = struct.unpack_from(f"<{len(orig)}I", kc, va - virt_base)
         if got != orig:
-            raise ValueError(f"unexpected serial code at {va:#x}: {[hex(w) for w in got]}")
-    for va, _, new in SERIAL_PATCHES:
+            raise ValueError(f"unexpected code at {va:#x}: {[hex(w) for w in got]}")
+    for va, _, new in patches:
         struct.pack_into(f"<{len(new)}I", kc, va - virt_base, *new)

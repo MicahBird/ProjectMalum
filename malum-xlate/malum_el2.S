@@ -3,7 +3,11 @@
 .global _start
 _start:
     mrs x10, mpidr_el1
+#ifdef MALUM_CPU_AFF1
+    ubfx x10, x10, #8, #8 /* see MAX_CPUS in malum_el2.c */
+#else
     and x10, x10, #0xff
+#endif
 
     /* Per-CPU 16 KiB EL2 stack below 0x40080000:
      * cpu0: 0x4007f000, cpu1: 0x4007b000, cpu2: 0x40077000, cpu3: 0x40073000 */
