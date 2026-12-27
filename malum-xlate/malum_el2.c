@@ -150,7 +150,7 @@ static void el2_boot_video(void) {
     }
     volatile uint64_t *video = (volatile uint64_t *)(BOOT_ARGS_PA + 40u);
     video[0] = fb.base;
-    video[1] = 1u;
+    video[1] = 0u; /* v_display: text mode. In graphics mode XNU prints nothing on the screen. */
     video[2] = fb.stride;
     video[3] = fb.width;
     video[4] = fb.height;

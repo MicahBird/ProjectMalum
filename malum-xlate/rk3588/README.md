@@ -28,7 +28,8 @@ v2026.10 has no RK3588 display driver, so the directory holds seven commits of
 `uboot-hdmi.patch` adds what they lack here: a mode (fixed 1920x1080 at 60 Hz; no EDID is read) and a
 `simple-framebuffer` node in the device tree given to the kernel, and it leaves the display running when the kernel
 starts. The EL2 stub copies that node's framebuffer into
-XNU's `boot_args`, so the boot console draws on HDMI. Its authors had not run the RK3588 code on hardware, and it has
+XNU's `boot_args`, so XNU can draw on HDMI. Its console goes there with boot-arg `serial=0`
+(`pack_opi5.py --boot-args`); the default `serial=3` keeps it on the UART. Its authors had not run the RK3588 code on hardware, and it has
 not run here yet either.
 
 It needs `aarch64-linux-gnu-gcc`, `make`, `bison`, `flex`, `swig`, `bc`, `dtc`, the OpenSSL, GnuTLS and libuuid headers,
