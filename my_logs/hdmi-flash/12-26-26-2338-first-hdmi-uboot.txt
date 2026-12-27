@@ -1,0 +1,174 @@
+#########
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #
+Abort
+=> setenv autoload no
+=> setenv ipaddr 192.168.2.125
+=> setenv serverip 192.168.2.105
+=> tftpboot ${kernel_addr_r} opi5-u-boot-hdmi-rockchip.bin
+Using ethernet@fe1c0000 device
+TFTP from server 192.168.2.105; our IP address is 192.168.2.125
+Filename 'opi5-u-boot-hdmi-rockchip.bin'.
+Load address: 0x2000000
+Loading: *#################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 #################################################################
+	 ##################################
+	 5 MiB/s
+done
+Bytes transferred = 9491456 (90d400 hex)
+=> mmc dev 0
+switch to partitions #0, OK
+mmc0 is current device
+=> mmc write ${kernel_addr_r} 0x40 0x486a
+MMC write: dev # 0, block # 64, count 18538 ... 18538 blocks written: OK
+=> reset
+resetting ...
+DDR a4ba73facc cym 26/12/26-23:24.36,fwver: v1.24
+ch0 ttot10
+ch1 ttot10
+ch2 ttot10
+ch3 ttot10
+ch0 ttot16
+LPDDR4X, 2112MHz
+channel[0] BW=16 Col=10 Bk=8 CS0 Row=17 CS1 Row=17 CS=2 Die BW=8 Size=4096MB
+ch1 ttot16
+channel[1] BW=16 Col=10 Bk=8 CS0 Row=17 CS1 Row=17 CS=2 Die BW=8 Size=4096MB
+ch2 ttot16
+channel[2] BW=16 Col=10 Bk=8 CS0 Row=17 CS1 Row=17 CS=2 Die BW=8 Size=4096MB
+ch3 ttot16
+channel[3] BW=16 Col=10 Bk=8 CS0 Row=17 CS1 Row=17 CS=2 Die BW=8 Size=4096MB
+Manufacturer ID:0x6
+DQS rds:h1,l0, 
+CH0 RX Vref:29.4%, TX Vref:19.8%,20.8%
+DQ rds:h1 h1 h5 h1 h2 h1 h1 l0 , h2 h4 h1 h2 h3 h1 h4 h1 , l0 l0 
+
+DQS rds:h2,h1, 
+CH1 RX Vref:28.5%, TX Vref:21.8%,20.8%
+DQ rds:h1 h5 h1 h1 l0 l0 l0 l0 , h3 h1 l0 l0 h5 h1 l0 l0 , h3 h2 
+
+DQS rds:h1,l0, 
+CH2 RX Vref:30.2%, TX Vref:21.8%,20.8%
+DQ rds:h4 h1 h3 h2 h1 h6 h4 h2 , l0 h1 h2 h1 h1 h3 h3 h1 , l0 h3 
+
+DQS rds:l0,l0, 
+CH3 RX Vref:31.0%, TX Vref:21.8%,21.8%
+DQ rds:h1 h2 l0 h2 l0 h2 h2 h1 , h2 h1 h3 h1 l0 h3 h1 h1 , h2 h2 
+
+change to F1: 528MHz
+ch0 ttot10
+ch1 ttot10
+ch2 ttot10
+ch3 ttot10
+CH0 rx vref:29.4%
+CH1 rx vref:28.5%
+CH2 rx vref:30.2%
+CH3 rx vref:31.0%
+change to F2: 1068MHz
+ch0 ttot12
+ch1 ttot12
+ch2 ttot12
+ch3 ttot12
+CH0 rx vref:29.4%
+CH1 rx vref:28.5%
+CH2 rx vref:30.2%
+CH3 rx vref:31.0%
+change to F3: 1560MHz
+ch0 ttot14
+ch1 ttot14
+ch2 ttot14
+ch3 ttot14
+CH0 rx vref:29.4%
+CH1 rx vref:28.5%
+CH2 rx vref:30.2%
+CH3 rx vref:31.0%
+change to F0: 2112MHz
+ch0 ttot16
+ch1 ttot16
+ch2 ttot16
+ch3 ttot16
+stride=0x2, ddr_config=0x4
+hash ch_mask0-1 0x20 0x40, bank_mask0-3 0xa00 0x1400 0x2800 0x0, rank_mask0 0x401000
+out
+
+U-Boot SPL 2026.10 (Dec 26 2026 - 23:24:41 +0000)
+Trying to boot from MMC1
+## Checking hash(es) for config config-1 ... OK
+## Checking hash(es) for Image atf-1 ... sha256+ OK
+## Checking hash(es) for Image u-boot ... sha256+ OK
+## Checking hash(es) for Image fdt-1 ... sha256+ OK
+## Checking hash(es) for Image atf-2 ... sha256+ OK
+## Checking hash(es) for Image atf-3 ... sha256+ OK
+NOTICE:  BL31: v2.16.0(release):
+NOTICE:  BL31: Built : 23:24:36, Dec 26 2026
+
+
+U-Boot 2026.10 (Dec 26 2026 - 23:24:41 +0000)
+
+Model: Xunlong Orange Pi 5
+SoC:   RK3588S
+DRAM:  16 GiB
+Core:  728 devices, 35 uclasses, devicetree: separate
+MMC:   mmc@fe2c0000: 0
+Loading Environment from nowhere...Loading Environment from nowhere... OK
+In:    serial@feb50000
+Out:   serial@feb50000
+Err:   serial@feb50000
+Model: Xunlong Orange Pi 5
+SoC:   RK3588S
+Net:   eth0: ethernet@fe1c0000
+[2KHit any key to stop autoboot: 2[2KHit any key to stop autoboot: 1[2KHit any key to stop autoboot: 0
+Scanning for bootflows in all bootdevs
+Seq  Method       State   Uclass    Part  Name                      Filename
+---  -----------  ------  --------  ----  ------------------------  ----------------
+Scanning bootdev 'mmc@fe2c0000.bootdev':
+** File not found /boot/boot.bmp **
+  0  script       ready   mmc          1  mmc@fe2c0000.bootdev.part /boot/boot.scr
+** Booting bootflow 'mmc@fe2c0000.bootdev.part_1' with script
+363 bytes read in 3 ms (118.2 KiB/s)
+165900 bytes read in 28 ms (5.7 MiB/s)
+Working FDT set to 12000000
+234 bytes read in 37 ms (5.9 KiB/s)
+Applying kernel provided DT overlay rockchip-rk3588-usb-c-host.dtbo
+Unknown command 'break' - try 'help'

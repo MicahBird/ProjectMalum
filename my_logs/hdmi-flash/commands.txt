@@ -1,0 +1,8 @@
+# Update the SD card with the HDMI U-Boot, then restart into it.
+setenv autoload no
+setenv ipaddr 192.168.2.125
+setenv serverip 192.168.2.105
+tftpboot ${kernel_addr_r} opi5-u-boot-hdmi-rockchip.bin
+mmc dev 0
+mmc write ${kernel_addr_r} 0x40 0x486e
+reset

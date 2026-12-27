@@ -1,0 +1,419 @@
+"AppleVPKeyStore":pid:131,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (131)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[malum:trap] up=834s dt=10s traps=11 total=270106 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3636 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120339 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1158 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126583 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=672 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=570 MobileAssetEarl
+[RK-GMAC] rx 434882 (0 dropped, 113 times out of buffers), tx 416536 (136 dropped)
+[malum:trap] up=844s dt=10s traps=11 total=270117 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3639 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120341 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1160 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126585 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=673 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=571 MobileAssetEarl
+[malum:trap] up=854s dt=10s traps=11 total=270128 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3642 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120343 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1162 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126587 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=674 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=572 MobileAssetEarl
+"AppleVPKeyStore":pid:131,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (131)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[malum:trap] up=864s dt=10s traps=11 total=270139 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3645 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120345 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1164 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126589 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=675 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=573 MobileAssetEarl
+[RK-GMAC] rx 434909 (0 dropped, 113 times out of buffers), tx 416536 (136 dropped)
+[malum:trap] up=874s dt=10s traps=11 total=270150 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3648 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120347 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1166 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126591 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=676 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=574 MobileAssetEarl
+[malum:trap] up=884s dt=10s traps=11 total=270161 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3651 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120349 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1168 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126593 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=677 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=575 MobileAssetEarl
+"AppleVPKeyStore":pid:131,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (131)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 434936 (0 dropped, 113 times out of buffers), tx 416536 (136 dropped)
+[malum:trap] up=904s dt=10s traps=11 total=270172 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3654 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120351 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1170 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126595 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=678 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=576 MobileAssetEarl
+[malum:trap] up=914s dt=10s traps=11 total=270183 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3657 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120353 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1172 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126597 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=679 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=577 MobileAssetEarl
+[malum:trap] up=924s dt=10s traps=11 total=270194 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3660 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120355 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1174 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126599 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=680 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=578 MobileAssetEarl
+"AppleVPKeyStore":pid:131,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (131)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 434962 (0 dropped, 113 times out of buffers), tx 416536 (136 dropped)
+[malum:trap] up=934s dt=10s traps=11 total=270205 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3663 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120357 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1176 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126601 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=681 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=579 MobileAssetEarl
+[malum:trap] up=944s dt=10s traps=11 total=270216 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3666 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120359 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1178 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126603 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=682 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=580 MobileAssetEarl
+"AppleVPKeyStore":pid:131,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (131)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[malum:trap] up=954s dt=10s traps=11 total=270227 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3669 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120361 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1180 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126605 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=683 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=581 MobileAssetEarl
+[RK-GMAC] rx 434992 (0 dropped, 113 times out of buffers), tx 416536 (136 dropped)
+[malum:trap] up=965s dt=10s traps=11 total=270238 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3672 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120363 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1182 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126607 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=684 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=582 MobileAssetEarl
+[malum:trap] up=975s dt=10s traps=11 total=270249 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3675 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120365 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1184 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126609 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=685 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=583 MobileAssetEarl
+"AppleVPKeyStore":pid:131,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (131)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[malum:trap] up=985s dt=10s traps=11 total=270260 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3678 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120367 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1186 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126611 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=686 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=584 MobileAssetEarl
+[RK-GMAC] rx 435018 (0 dropped, 113 times out of buffers), tx 416536 (136 dropped)
+[malum:trap] up=995s dt=10s traps=17 total=270277 page=6 emu3=11 words=821
+[malum:trap] class LDRAA=11 PACRET=4 PACSIGN=2
+[malum:trap] proc airportd=11(LDRAA) mobileassetd=6(PACRET)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3681 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120369 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1188 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126613 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=687 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=585 MobileAssetEarl
+[malum:trap] up=1005s dt=10s traps=11 total=270288 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3684 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120371 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1190 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126615 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=688 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=586 MobileAssetEarl
+"AppleVPKeyStore":pid:131,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (131)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[malum:trap] up=1015s dt=10s traps=11 total=270299 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3687 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120373 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1192 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126617 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=689 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=587 MobileAssetEarl
+[RK-GMAC] rx 435044 (0 dropped, 113 times out of buffers), tx 416537 (136 dropped)
+[malum:trap] up=1025s dt=10s traps=11 total=270310 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3690 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120375 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1194 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126619 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=690 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=588 MobileAssetEarl
+[malum:trap] up=1035s dt=10s traps=11 total=270321 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3693 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120377 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1196 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126621 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=691 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=589 MobileAssetEarl
+"AppleVPKeyStore":pid:131,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (131)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[malum:trap] up=1045s dt=10s traps=11 total=270332 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3696 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120379 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1198 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126623 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=692 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=590 MobileAssetEarl
+[RK-GMAC] rx 435070 (0 dropped, 113 times out of buffers), tx 416537 (136 dropped)
+[malum:trap] up=1065s dt=10s traps=11 total=270343 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3699 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120381 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1200 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126625 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=693 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=591 MobileAssetEarl
+[malum:trap] up=1075s dt=10s traps=11 total=270354 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3702 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120383 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1202 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126627 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=694 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=592 MobileAssetEarl
+"AppleVPKeyStore":pid:131,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (131)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 435100 (0 dropped, 113 times out of buffers), tx 416537 (136 dropped)
+[malum:trap] up=1085s dt=10s traps=11 total=270365 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3705 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120385 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1204 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126629 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=695 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=593 MobileAssetEarl
+[malum:trap] up=1095s dt=10s traps=11 total=270376 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3708 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120387 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1206 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126631 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=696 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=594 MobileAssetEarl
+"AppleVPKeyStore":pid:131,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (131)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[malum:trap] up=1105s dt=10s traps=11 total=270387 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3711 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120389 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1208 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126633 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=697 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=595 MobileAssetEarl
+[RK-GMAC] rx 435126 (0 dropped, 113 times out of buffers), tx 416537 (136 dropped)
+[malum:trap] up=1115s dt=10s traps=11 total=270398 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3714 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120391 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1210 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126635 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=698 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=596 MobileAssetEarl
+[malum:trap] up=1125s dt=10s traps=11 total=270409 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3717 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120393 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1212 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126637 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=699 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=597 MobileAssetEarl
+"AppleVPKeyStore":pid:131,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (131)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[malum:trap] up=1136s dt=10s traps=11 total=270420 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3720 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120395 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1214 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126639 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=700 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=598 MobileAssetEarl
+[RK-GMAC] rx 435155 (0 dropped, 113 times out of buffers), tx 416537 (136 dropped)
+[malum:trap] up=1146s dt=10s traps=11 total=270431 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3723 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120397 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1216 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126641 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=701 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=599 MobileAssetEarl
+[malum:trap] up=1156s dt=10s traps=135 total=270566 emu1=124 emu3=11
+[malum:trap] class PACSIGN=124 LDRAA=11
+[malum:trap] proc timed=88(PACSIGN) mDNSResponder=36(PACSIGN) airportd=11(LDRAA)
+[malum:trap] site pc=0x18c8acdb0 insn=0xdac10110 PACSIGN emu1 n=31 total=168 timed
+[malum:trap] site pc=0x18c8acd94 insn=0xdac10a30 PACSIGN emu1 n=31 total=168 timed
+[malum:trap] site pc=0x18c89faec insn=0xdac10110 PACSIGN emu1 n=31 total=147 timed
+[malum:trap] site pc=0x18c89facc insn=0xdac10a30 PACSIGN emu1 n=31 total=147 timed
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3726 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120399 MobileAssetEarl
+"AppleVPKeyStore":pid:131,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (131)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[malum:trap] up=1166s dt=10s traps=11 total=270577 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3729 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120401 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1220 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126645 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=703 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=601 MobileAssetEarl
+[RK-GMAC] rx 435185 (0 dropped, 113 times out of buffers), tx 416541 (136 dropped)
+[malum:trap] up=1176s dt=10s traps=11 total=270588 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3732 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120403 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1222 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126647 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=704 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=602 MobileAssetEarl
+[malum:trap] up=1186s dt=10s traps=11 total=270599 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3735 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120405 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1224 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126649 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=705 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=603 MobileAssetEarl
+"AppleVPKeyStore":pid:131,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (131)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[malum:trap] up=1196s dt=10s traps=11 total=270610 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3738 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120407 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1226 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126651 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=706 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=604 MobileAssetEarl
+[RK-GMAC] rx 435212 (0 dropped, 113 times out of buffers), tx 416541 (136 dropped)
+[malum:trap] up=1216s dt=10s traps=11 total=270621 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3741 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120409 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1228 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126653 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=707 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=605 MobileAssetEarl
+[malum:trap] up=1226s dt=10s traps=11 total=270632 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3744 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120411 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1230 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126655 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=708 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=606 MobileAssetEarl
+"AppleVPKeyStore":pid:131,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (131)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 435238 (0 dropped, 113 times out of buffers), tx 416541 (136 dropped)
+[malum:trap] up=1236s dt=10s traps=11 total=270643 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3747 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120413 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1232 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126657 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=709 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=607 MobileAssetEarl
+[malum:trap] up=1246s dt=10s traps=11 total=270654 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3750 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120415 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1234 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126659 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=710 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=608 MobileAssetEarl
+"AppleVPKeyStore":pid:131,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (131)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:131,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[malum:trap] up=1256s dt=10s traps=11 total=270665 emu3=11
+[malum:trap] class LDRAA=11
+[malum:trap] proc airportd=11(LDRAA)
+[malum:trap] site pc=0x18de7e21c insn=0xf8205cc7 LDRAA emu3 n=3 total=3753 kernelmanagerd
+[malum:trap] site pc=0x18de8fc54 insn=0xf8205d2a LDRAA emu3 n=2 total=120417 MobileAssetEarl
+[malum:trap] site pc=0x18de7e1d8 insn=0xf8206ca6 LDRAA emu3 n=2 total=1236 kernelmanagerd
+[malum:trap] site pc=0x18de7c8e8 insn=0xf8205cc7 LDRAA emu3 n=2 total=126661 MobileAssetEarl
+[malum:trap] site pc=0x18de7c70c insn=0xf8206ca6 LDRAA emu3 n=1 total=711 endpointsecurit
+[malum:trap] site pc=0x18de8fcfc insn=0xf8206d09 LDRAA emu3 n=1 total=609 MobileAssetEarl

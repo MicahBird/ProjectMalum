@@ -1,0 +1,198 @@
+DDR a4ba73facc cym 26/12/25-21:54.42,fwver: v1.24
+ch0 ttot10
+ch1 ttot10
+ch2 ttot10
+ch3 ttot10
+ch0 ttot16
+LPDDR4X, 2112MHz
+channel[0] BW=16 Col=10 Bk=8 CS0 Row=17 CS1 Row=17 CS=2 Die BW=8 Size=4096MB
+ch1 ttot16
+channel[1] BW=16 Col=10 Bk=8 CS0 Row=17 CS1 Row=17 CS=2 Die BW=8 Size=4096MB
+ch2 ttot16
+channel[2] BW=16 Col=10 Bk=8 CS0 Row=17 CS1 Row=17 CS=2 Die BW=8 Size=4096MB
+ch3 ttot16
+channel[3] BW=16 Col=10 Bk=8 CS0 Row=17 CS1 Row=17 CS=2 Die BW=8 Size=4096MB
+Manufacturer ID:0x6
+DQS rds:h2,l0, 
+CH0 RX Vref:29.4%, TX Vref:19.8%,20.8%
+DQ rds:h1 h1 h3 l0 h1 h1 h1 l0 , h3 h7 h1 h2 h3 h2 h5 h1 , l0 l0 
+
+DQS rds:h2,h1, 
+CH1 RX Vref:28.5%, TX Vref:21.8%,21.8%
+DQ rds:h1 h5 h1 h2 l0 l0 l0 l0 , h2 h1 l0 l0 h5 h1 l0 l0 , h3 h2 
+
+DQS rds:h1,l0, 
+CH2 RX Vref:31.0%, TX Vref:21.8%,21.8%
+DQ rds:h5 h2 h3 h2 h1 h7 h4 h2 , h1 h1 h3 h2 h1 h4 h4 h1 , l0 h4 
+
+DQS rds:l0,l0, 
+CH3 RX Vref:31.0%, TX Vref:21.8%,20.8%
+DQ rds:h2 h2 h1 h3 l0 h2 h2 h1 , h1 h1 h3 h1 l0 h4 l0 l0 , h2 h1 
+
+change to F1: 528MHz
+ch0 ttot10
+ch1 ttot10
+ch2 ttot10
+ch3 ttot10
+CH0 rx vref:29.4%
+CH1 rx vref:28.5%
+CH2 rx vref:31.0%
+CH3 rx vref:31.0%
+change to F2: 1068MHz
+ch0 ttot12
+ch1 ttot12
+ch2 ttot12
+ch3 ttot12
+CH0 rx vref:29.4%
+CH1 rx vref:28.5%
+CH2 rx vref:31.0%
+CH3 rx vref:31.0%
+change to F3: 1560MHz
+ch0 ttot14
+ch1 ttot14
+ch2 ttot14
+ch3 ttot14
+CH0 rx vref:29.4%
+CH1 rx vref:28.5%
+CH2 rx vref:31.0%
+CH3 rx vref:31.0%
+change to F0: 2112MHz
+ch0 ttot16
+ch1 ttot16
+ch2 ttot16
+ch3 ttot16
+stride=0x2, ddr_config=0x4
+hash ch_mask0-1 0x20 0x40, bank_mask0-3 0xa00 0x1400 0x2800 0x0, rank_mask0 0x401000
+out
+
+U-Boot SPL 2026.10 (Dec 25 2026 - 21:54:48 +0000)
+Trying to boot from MMC1
+DDR a4ba73facc cym 26/12/25-21:54.42,fwver: v1.24
+ch0 ttot10
+ch1 ttot10
+ch2 ttot10
+ch3 ttot10
+ch0 ttot16
+LPDDR4X, 2112MHz
+channel[0] BW=16 Col=10 Bk=8 CS0 Row=17 CS1 Row=17 CS=2 Die BW=8 Size=4096MB
+ch1 ttot16
+channel[1] BW=16 Col=10 Bk=8 CS0 Row=17 CS1 Row=17 CS=2 Die BW=8 Size=4096MB
+ch2 ttot16
+channel[2] BW=16 Col=10 Bk=8 CS0 Row=17 CS1 Row=17 CS=2 Die BW=8 Size=4096MB
+ch3 ttot16
+channel[3] BW=16 Col=10 Bk=8 CS0 Row=17 CS1 Row=17 CS=2 Die BW=8 Size=4096MB
+Manufacturer ID:0x6
+DQS rds:h1,l0, 
+CH0 RX Vref:29.4%, TX Vref:19.8%,20.8%
+DQ rds:h1 h1 h3 l0 h2 h1 h1 l0 , h2 h4 h2 h3 h3 h1 h5 h1 , l0 l0 
+
+DQS rds:h2,h1, 
+CH1 RX Vref:28.5%, TX Vref:21.8%,20.8%
+DQ rds:h1 h4 h1 h2 l0 l0 l0 l0 , h2 h1 l0 l0 h5 h1 l0 l0 , h3 h2 
+
+DQS rds:h1,l0, 
+CH2 RX Vref:31.0%, TX Vref:20.8%,20.8%
+DQ rds:h4 h2 h3 h3 h1 h7 h4 h2 , h1 h1 h4 h1 h1 h4 h3 h1 , l0 h5 
+
+DQS rds:l0,l0, 
+CH3 RX Vref:31.0%, TX Vref:21.8%,20.8%
+DQ rds:h1 h2 l0 h2 l0 h2 h2 h1 , h1 h1 h4 h1 l0 h4 h1 l0 , h2 h1 
+
+change to F1: 528MHz
+ch0 ttot10
+ch1 ttot10
+ch2 ttot10
+ch3 ttot10
+CH0 rx vref:29.4%
+CH1 rx vref:28.5%
+CH2 rx vref:31.0%
+CH3 rx vref:31.0%
+change to F2: 1068MHz
+ch0 ttot12
+ch1 ttot12
+ch2 ttot12
+ch3 ttot12
+CH0 rx vref:29.4%
+CH1 rx vref:28.5%
+CH2 rx vref:31.0%
+CH3 rx vref:31.0%
+change to F3: 1560MHz
+ch0 ttot14
+ch1 ttot14
+ch2 ttot14
+ch3 ttot14
+CH0 rx vref:29.4%
+CH1 rx vref:28.5%
+CH2 rx vref:31.0%
+CH3 rx vref:31.0%
+change to F0: 2112MHz
+ch0 ttot16
+ch1 ttot16
+ch2 ttot16
+ch3 ttot16
+stride=0x2, ddr_config=0x4
+hash ch_mask0-1 0x20 0x40, bank_mask0-3 0xa00 0x1400 0x2800 0x0, rank_mask0 0x401000
+out
+
+U-Boot SPL 2026.10 (Dec 25 2026 - 21:54:48 +0000)
+Trying to boot from MMC1
+## Checking hash(es) for config config-1 ... OK
+## Checking hash(es) for Image atf-1 ... sha256+ OK
+## Checking hash(es) for Image u-boot ... sha256+ OK
+## Checking hash(es) for Image fdt-1 ... sha256+ OK
+## Checking hash(es) for Image atf-2 ... sha256+ OK
+## Checking hash(es) for Image atf-3 ... sha256+ OK
+NOTICE:  BL31: v2.16.0(release):
+NOTICE:  BL31: Built : 21:54:43, Dec 25 2026
+NOTICE:  GICDIAG iidr 0x201743b typer 0x7b040f
+NOTICE:  GICDIAG ctlr at entry 0x30
+NOTICE:  GICDIAG after first DS write 0x30
+NOTICE:  GICDIAG after distif init 0x35
+NOTICE:  GICDIAG second DS write, groups off 0x30
+NOTICE:  GICDIAG final 0x35
+
+
+U-Boot 2026.10 (Dec 25 2026 - 21:54:48 +0000)
+
+Model: Xunlong Orange Pi 5
+SoC:   RK3588S
+DRAM:  16 GiB
+Core:  726 devices, 33 uclasses, devicetree: separate
+MMC:   mmc@fe2c0000: 0
+Loading Environment from nowhere...Loading Environment from nowhere... OK
+In:    serial@feb50000
+Out:   serial@feb50000
+Err:   serial@feb50000
+Model: Xunlong Orange Pi 5
+SoC:   RK3588S
+Net:   eth0: ethernet@fe1c0000
+[2KHit any key to stop autoboot: 2[2KHit any key to stop autoboot: 0
+=> <INTERRUPT>
+=> <INTERRUPT>
+=> <INTERRUPT>
+=> pci enum
+=> nvme scan
+=> v nvme info
+Device 0: Vendor: 0x1987 Rev: EJFM32.1 Prod: D953073305A100000386
+            Type: Hard Disk
+            Capacity: 244198.3 MB = 238.4 GB (500118192 x 512)
+=> pci bar 01.00.00
+ID   Base                Size                Width  Type
+----------------------------------------------------------
+ 0   0x00000000f4300000  0x0000000000004000  64     MEM   
+=> md.l 0xa41300000 8
+a41300000: 00000000 80000000 f4200000 00000000  .......... .....
+a41300010: f4ffffff f4200000 00000000 00000000  ...... .........
+=> md.l 0xa41300200 8
+a41300200: 00000002 80000000 f4100000 00000000  ................
+a41300210: f41fffff f4100000 00000000 00000000  ................
+=> md.l 0xa41300400 8
+a41300400: 00000000 00000000 00000000 00000000  ................
+a41300410: 0000ffff 00000000 00000000 00000000  ................
+=> md.l <that address> 8 8  8  8  8  8  8  8  8  8  8  8  8  8  8 0 8x 80 80 80 80 80 80 80 80 8f 84 83 80 80 80 80 80 8
+f4300000: 400303ff 00000030 00010400 00000000  ...@0...........
+f4300010: 00000000 00460001 00000000 00000001  ......F.........
+=> md.l 0x00000000f4300000 8000000000f4300000 8 f4300000 8 f4300000 8 f4300000 8 f4300000 8 f4300000 8 f4300000 8 f4300000 8 f430000xf430000f430000
+f4300000: 400303ff 00000030 00010400 00000000  ...@0...........
+f4300010: 00000000 00460001 00000000 00000001  ......F.........
+=> 

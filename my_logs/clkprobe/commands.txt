@@ -1,0 +1,19 @@
+# Read-only: CPU PLLs and muxes, and the core supply voltages, as U-Boot leaves them.
+# A55 cluster: LPLL (7 words), its mode, clksel 5-7.
+md.l 0xfd818040 7
+md.l 0xfd818280 1
+md.l 0xfd818314 3
+# First A76 pair: B0PLL, mode, clksel 0-1.
+md.l 0xfd810000 7
+md.l 0xfd810280 1
+md.l 0xfd810300 2
+# Second A76 pair: B1PLL, mode, clksel 0-1.
+md.l 0xfd812020 7
+md.l 0xfd812280 1
+md.l 0xfd812300 2
+# Supplies. The A76 regulators are on I2C.
+regulator status -a
+i2c bus
+i2c dev 0
+i2c md 0x42 0x0 0x10
+i2c md 0x43 0x0 0x10

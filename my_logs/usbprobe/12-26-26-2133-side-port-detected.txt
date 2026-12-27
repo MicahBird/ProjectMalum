@@ -1,0 +1,128 @@
+DDR a4ba73facc cym 26/12/25-21:54.42,fwver: v1.24
+DDR a4ba73facc cym 26/12/25-21:54.42,fwver: v1.24
+ch0 ttot10
+ch1 ttot10
+ch2 ttot10
+ch3 ttot10
+ch0 ttot16
+LPDDR4X, 2112MHz
+channel[0] BW=16 Col=10 Bk=8 CS0 Row=17 CS1 Row=17 CS=2 Die BW=8 Size=4096MB
+ch1 ttot16
+channel[1] BW=16 Col=10 Bk=8 CS0 Row=17 CS1 Row=17 CS=2 Die BW=8 Size=4096MB
+ch2 ttot16
+channel[2] BW=16 Col=10 Bk=8 CS0 Row=17 CS1 Row=17 CS=2 Die BW=8 Size=4096MB
+ch3 ttot16
+channel[3] BW=16 Col=10 Bk=8 CS0 Row=17 CS1 Row=17 CS=2 Die BW=8 Size=4096MB
+Manufacturer ID:0x6
+DQS rds:h1,l0, 
+CH0 RX Vref:29.4%, TX Vref:19.8%,20.8%
+DQ rds:h1 h1 h3 l0 h1 h1 h1 l0 , h2 h4 h1 h2 h2 h1 h3 h1 , l0 l0 
+
+DQS rds:h2,h1, 
+CH1 RX Vref:29.4%, TX Vref:21.8%,20.8%
+DQ rds:h1 h6 h1 h3 h1 l0 h1 h1 , h3 h1 h1 l0 h6 h1 h1 l0 , h4 h3 
+
+DQS rds:h1,l0, 
+CH2 RX Vref:30.2%, TX Vref:21.8%,20.8%
+DQ rds:h4 h1 h2 h2 h1 h6 h3 h1 , l0 l0 h2 h1 h1 h2 h2 h1 , l0 h2 
+
+DQS rds:l0,l0, 
+CH3 RX Vref:31.0%, TX Vref:21.8%,21.8%
+DQ rds:h1 h2 l0 h2 l0 h2 h2 h1 , h2 h1 h3 h1 l0 h4 l0 h1 , h1 h1 
+
+change to F1: 528MHz
+ch0 ttot10
+ch1 ttot10
+ch2 ttot10
+ch3 ttot10
+CH0 rx vref:29.4%
+CH1 rx vref:29.4%
+CH2 rx vref:30.2%
+CH3 rx vref:31.0%
+change to F2: 1068MHz
+ch0 ttot12
+ch1 ttot12
+ch2 ttot12
+ch3 ttot12
+CH0 rx vref:29.4%
+CH1 rx vref:29.4%
+CH2 rx vref:30.2%
+CH3 rx vref:31.0%
+change to F3: 1560MHz
+ch0 ttot14
+ch1 ttot14
+ch2 ttot14
+ch3 ttot14
+CH0 rx vref:29.4%
+CH1 rx vref:29.4%
+CH2 rx vref:30.2%
+CH3 rx vref:31.0%
+change to F0: 2112MHz
+ch0 ttot16
+ch1 ttot16
+ch2 ttot16
+ch3 ttot16
+stride=0x2, ddr_config=0x4
+hash ch_mask0-1 0x20 0x40, bank_mask0-3 0xa00 0x1400 0x2800 0x0, rank_mask0 0x401000
+out
+
+U-Boot SPL 2026.10 (Dec 25 2026 - 21:54:48 +0000)
+Trying to boot from MMC1
+## Checking hash(es) for config config-1 ... OK
+## Checking hash(es) for Image atf-1 ... sha256+ OK
+## Checking hash(es) for Image u-boot ... sha256+ OK
+## Checking hash(es) for Image fdt-1 ... sha256+ OK
+## Checking hash(es) for Image atf-2 ... sha256+ OK
+## Checking hash(es) for Image atf-3 ... sha256+ OK
+NOTICE:  BL31: v2.16.0(release):
+NOTICE:  BL31: Built : 21:54:43, Dec 25 2026
+NOTICE:  GICDIAG iidr 0x201743b typer 0x7b040f
+NOTICE:  GICDIAG ctlr at entry 0x30
+NOTICE:  GICDIAG after first DS write 0x30
+NOTICE:  GICDIAG after distif init 0x35
+NOTICE:  GICDIAG second DS write, groups off 0x30
+NOTICE:  GICDIAG final 0x35
+
+
+U-Boot 2026.10 (Dec 25 2026 - 21:54:48 +0000)
+
+Model: Xunlong Orange Pi 5
+SoC:   RK3588S
+DRAM:  16 GiB
+Core:  726 devices, 33 uclasses, devicetree: separate
+MMC:   mmc@fe2c0000: 0
+Loading Environment from nowhere...Loading Environment from nowhere... OK
+In:    serial@feb50000
+Out:   serial@feb50000
+Err:   serial@feb50000
+Model: Xunlong Orange Pi 5
+SoC:   RK3588S
+Net:   eth0: ethernet@fe1c0000
+[2KHit any key to stop autoboot: 2[2KHit any key to stop autoboot: 0
+=> md.l 0xfc00c110 1
+fc00c110: 30c12004                             . .0
+=> md.l 0xfc000420 1
+fc000420: 00000280                             ....
+=> mw.l 0xfec40004 0x00010001
+=> mw.l 0xfec4000c 0x00010001
+=> sleep 2
+=> mw.l 0xfc00c110 0x30c11004
+=> sleep 2
+=> md.l 0xfc00c110 1
+fc00c110: 30c11004                             ...0
+=> md.l 0xfc000420 1
+fc000420: 00020ae1                             ....
+=> md.l 0xfc000430 1
+fc000430: 00000000                             ....
+=> mw.l 0xfc000020 0x2
+=> sleep 1
+=> md.l 0xfc000020 2
+fc000020: 00000000 00000011                    ........
+=> mw.l 0xfc000420 0x200
+=> mw.l 0xfc000430 0x200
+=> sleep 2
+=> md.l 0xfc000420 1
+fc000420: 00020ae1                             ....
+=> md.l 0xfc000430 1
+fc000430: 00000000                             ....
+=> 

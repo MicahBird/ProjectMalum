@@ -1,0 +1,7 @@
+# Boot from the installed system on the NVMe drive (write the Mac-built image to it first).
+pci enum
+setenv autoload no
+setenv ipaddr 192.168.2.125
+setenv serverip 192.168.2.105
+tftpboot 0x40000000 opi5-net.img
+booti 0x40000000 - ${fdtcontroladdr}

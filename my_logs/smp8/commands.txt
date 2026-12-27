@@ -1,0 +1,9 @@
+# Boot the eight-core ramdisk image. The addresses are the ones used in the earlier logs.
+pci enum
+nvme scan
+nvme info
+setenv autoload no
+setenv ipaddr 192.168.2.125
+setenv serverip 192.168.2.105
+tftpboot 0x40000000 opi5-smp8.img
+booti 0x40000000 - ${fdtcontroladdr}

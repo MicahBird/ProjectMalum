@@ -1,0 +1,7 @@
+# First boot with the NVMe driver. pci enum brings the PCIe link up; the driver takes it over.
+pci enum
+setenv autoload no
+setenv ipaddr 192.168.2.125
+setenv serverip 192.168.2.105
+tftpboot 0x40000000 opi5-nvme.img
+booti 0x40000000 - ${fdtcontroladdr}

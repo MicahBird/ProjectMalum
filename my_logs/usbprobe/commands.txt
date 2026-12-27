@@ -1,0 +1,22 @@
+# Side USB 2.0 port (fc000000 xHCI), keyboard plugged in. It was found in device mode (GCTL 0x30c12004).
+md.l 0xfc00c110 1
+md.l 0xfc000420 1
+# 5 V on (GPIO3 C0).
+mw.l 0xfec40004 0x00010001
+mw.l 0xfec4000c 0x00010001
+sleep 2
+# Step 1: host mode (GCTL bits 13:12 = 1).
+mw.l 0xfc00c110 0x30c11004
+sleep 2
+md.l 0xfc00c110 1
+md.l 0xfc000420 1
+md.l 0xfc000430 1
+# Step 2: reset the xHCI (USBCMD bit 1), then power its ports.
+mw.l 0xfc000020 0x2
+sleep 1
+md.l 0xfc000020 2
+mw.l 0xfc000420 0x200
+mw.l 0xfc000430 0x200
+sleep 2
+md.l 0xfc000420 1
+md.l 0xfc000430 1

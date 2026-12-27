@@ -1,0 +1,403 @@
+[RK-GMAC] rx 3597 (0 dropped), tx 2362 (0 dropped), DMA status 0x00000c04
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 3623 (0 dropped), tx 2363 (0 dropped), DMA status 0x00000c04
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+tx_flush:1344: disk2 xid 1071 tx stats: # 340 owait 36 15251us finish 342 bar2 340 f 22 enter 8 fq 25 210 4655us close 1us prep 1103us flush 5296us
+process configd[43] thread 3507 caught burning CPU! It used more than 50% CPU over 180 seconds
+  (actual recent usage: 55% over ~162 seconds)
+  Thread lifetime cpu usage 96.593739s, (23.629393 user, 72.964346 sys)
+  Ledger balance: 2160000001; mabs credit: 2160000001; mabs debit: 0
+  mabs limit: 2160000000; mabs period: 180000000000 ns; last refill: 162329773083 ns.
+"AppleVPKeyStore":pid:268,sel:7:8596: unexpected session uid: -1 requested by: spindump (268)
+"AppleVPKeyStore":pid:268,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:268,sel:7:8596: unexpected session uid: -1 requested by: spindump (268)
+"AppleVPKeyStore":pid:268,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+process lsd[486] thread 4155 caught burning CPU! It used more than 50% CPU over 180 seconds
+  (actual recent usage: 87% over ~103 seconds)
+  Thread lifetime cpu usage 91.172351s, (50.361367 user, 40.810984 sys)
+  Ledger balance: 2160000001; mabs credit: 2166917048; mabs debit: 6917047
+  mabs limit: 2160000000; mabs period: 180000000000 ns; last refill: 102747417208 ns.
+"AppleVPKeyStore":pid:268,sel:7:8596: unexpected session uid: -1 requested by: spindump (268)
+"AppleVPKeyStore":pid:268,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:268,sel:7:8596: unexpected session uid: -1 requested by: spindump (268)
+"AppleVPKeyStore":pid:268,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 3654 (0 dropped), tx 2363 (0 dropped), DMA status 0x00000c04
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 3682 (0 dropped), tx 2365 (0 dropped), DMA status 0x00000c04
+"AppleVPKeyStore":pid:512,:14003: operation failed (sel: 7 ret: e00002f0, 501)
+"AppleVPKeyStore":pid:512,:14003: operation failed (sel: 7 ret: e00002f0, 501)
+"AppleVPKeyStore":pid:512,:14003: operation failed (sel: 7 ret: e00002f0, 501)
+[RK-GMAC] rx 3709 (0 dropped), tx 2365 (0 dropped), DMA status 0x00000c04
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 3792 (0 dropped), tx 2393 (0 dropped), DMA status 0x00000c04
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 4204 (0 dropped), tx 2777 (0 dropped), DMA status 0x00000c04
+"AppleVPKeyStore":pid:551,:14003: operation failed (sel: 17 ret: e00002f0, 501)
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 4244 (0 dropped), tx 2777 (0 dropped), DMA status 0x00000c04
+apfs_vnop_reclaim:16975: disk2s2 free'ing 1 iterators
+process audiomxd[365] thread 3109 caught burning CPU! It used more than 50% CPU over 180 seconds
+  (actual recent usage: 57% over ~157 seconds)
+  Thread lifetime cpu usage 239.884307s, (156.030418 user, 83.853889 sys)
+  Ledger balance: 2160000001; mabs credit: 5730067913; mabs debit: 3570067912
+  mabs limit: 2160000000; mabs period: 180000000000 ns; last refill: 157230673250 ns.
+"AppleVPKeyStore":pid:268,sel:7:8596: unexpected session uid: -1 requested by: spindump (268)
+"AppleVPKeyStore":pid:268,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:268,sel:7:8596: unexpected session uid: -1 requested by: spindump (268)
+"AppleVPKeyStore":pid:268,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+[RK-GMAC] rx 4294 (0 dropped), tx 2802 (0 dropped), DMA status 0x00000c04
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 4345 (0 dropped), tx 2827 (0 dropped), DMA status 0x00000c04
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 4401 (0 dropped), tx 2853 (0 dropped), DMA status 0x00000c04
+tx_flush:1344: disk2 xid 1111 tx stats: # 380 owait 36 15251us finish 382 bar2 380 f 32 enter 155 fq 191 579 8520us close 0us prep 6637us flush 11870us
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 4467 (0 dropped), tx 2891 (0 dropped), DMA status 0x00000c04
+tx_flush:1344: disk2 xid 1131 tx stats: # 400 owait 36 15251us finish 402 bar2 400 f 33 enter 25 fq 15 16 540us close 2us prep 1981us flush 7491us
+[RK-GMAC] rx 4544 (0 dropped), tx 2942 (0 dropped), DMA status 0x00000c04
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 41520 (0 dropped), tx 7725 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 99176 (0 dropped), tx 12086 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 158022 (0 dropped), tx 17149 (0 dropped), DMA status 0x00000c84
+tx_flush:1344: disk2 xid 1151 tx stats: # 420 owait 36 15251us finish 422 bar2 420 f 34 enter 57 fq 26 48 1683us close 0us prep 1678us flush 6486us
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 219129 (0 dropped), tx 22078 (0 dropped), DMA status 0x00000c84
+[RK-GMAC] rx 289328 (0 dropped), tx 25961 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 360202 (0 dropped), tx 30824 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 406286 (0 dropped), tx 93966 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 433787 (0 dropped), tx 190778 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 463868 (0 dropped), tx 310236 (0 dropped), DMA status 0x00000c84
+[RK-GMAC] rx 491434 (0 dropped), tx 416145 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 491463 (0 dropped), tx 416149 (0 dropped), DMA status 0x00000c84
+tx_flush:1344: disk2 xid 1171 tx stats: # 440 owait 36 15251us finish 442 bar2 440 f 38 enter 253 fq 47 62 7129us close 0us prep 2125us flush 9955us
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 491489 (0 dropped), tx 416149 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 491516 (0 dropped), tx 416149 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 491562 (0 dropped), tx 416170 (0 dropped), DMA status 0x00000c84
+[RK-GMAC] rx 491635 (0 dropped), tx 416214 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 491662 (0 dropped), tx 416215 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 491689 (0 dropped), tx 416215 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 491718 (0 dropped), tx 416215 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 491767 (0 dropped), tx 416215 (0 dropped), DMA status 0x00000c84
+tx_flush:1344: disk2 xid 1191 tx stats: # 460 owait 36 15251us finish 462 bar2 460 f 42 enter 23 fq 14 16 3453us close 1us prep 1478us flush 6041us
+[RK-GMAC] rx 491796 (0 dropped), tx 416218 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 491824 (0 dropped), tx 416218 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 491852 (0 dropped), tx 416218 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 491878 (0 dropped), tx 416219 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 491906 (0 dropped), tx 416221 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 491931 (0 dropped), tx 416221 (0 dropped), DMA status 0x00000c84
+[RK-GMAC] rx 491972 (0 dropped), tx 416221 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+tx_flush:1344: disk2 xid 1211 tx stats: # 480 owait 36 15251us finish 482 bar2 480 f 46 enter 10 fq 31 33 1154us close 1us prep 1157us flush 5400us
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 492000 (0 dropped), tx 416221 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 492026 (0 dropped), tx 416221 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 492066 (0 dropped), tx 416221 (0 dropped), DMA status 0x00000c84
+[RK-GMAC] rx 492100 (0 dropped), tx 416221 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 492130 (0 dropped), tx 416221 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 492158 (0 dropped), tx 416221 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 492185 (0 dropped), tx 416221 (0 dropped), DMA status 0x00000c84
+tx_flush:1344: disk2 xid 1231 tx stats: # 500 owait 36 15251us finish 503 bar2 500 f 50 enter 12 fq 18 20 3837us close 1us prep 1413us flush 5342us
+[RK-GMAC] rx 492217 (0 dropped), tx 416221 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 492245 (0 dropped), tx 416221 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 492272 (0 dropped), tx 416221 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 492301 (0 dropped), tx 416221 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 492331 (0 dropped), tx 416221 (0 dropped), DMA status 0x00000c84
+[RK-GMAC] rx 492357 (0 dropped), tx 416221 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 492382 (0 dropped), tx 416221 (0 dropped), DMA status 0x00000c84
+tx_flush:1344: disk2 xid 1251 tx stats: # 520 owait 37 14883us finish 523 bar2 520 f 54 enter 10 fq 12 14 3839us close 6us prep 5603us flush 13156us
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 492410 (0 dropped), tx 416221 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 492449 (0 dropped), tx 416225 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 493560 (0 dropped), tx 417313 (0 dropped), DMA status 0x00000c84
+[RK-GMAC] rx 493784 (0 dropped), tx 417512 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 494075 (0 dropped), tx 417776 (0 dropped), DMA status 0x00000c84
+apfs_keybag_init:2877: failed to initialize volume keybag, err = 2
+"AppleVPKeyStore":pid:70,:14003: operation failed (sel: 84 ret: e00002f0, -1)
+"AppleVPKeyStore":pid:70,msgid:0,msgno:0:1023: adopting new policy
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.CommandLatency', numFields=8, event=[1 0 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 1 0 0 0 0 0 0 0]) -> err=0.
+"AppleVPKeyStore":pid:70,msgid:0,msgno:0:1990: auth denied for user 029D39B2-7D64-46AD-A8E5-7F224BBF34A6
+"AppleVPKeyStore":pid:70,msgid:0,msgno:0:1991: user group: 65FD5AC5-53E7-44BF-92F2-286315A3375F, boot group: 00000000-0000-0000-0000-000000000000
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.CommandLatency', numFields=8, event=[0 0 0 1 0 0 0 0]) -> err=0.
+"AppleVPKeyStore":pid:70,msgid:0,msgno:0:1958: called verified: 0
+effaceable_is_disabled:12411: ================ no-effaceable-storage is ON ================
+keybag_operation:530: wrote APFS/container keybag (v2, 1 keys, 64 bytes)
+effaceable_is_disabled:12411: ================ no-effaceable-storage is ON ================
+keybag_operation:530: wrote APFS/container keybag (v2, 1 keys, 208 bytes)
+keybag_operation:530: wrote APFS/container keybag (v2, 1 keys, 64 bytes)
+keybag_operation:530: wrote APFS/container keybag (v2, 2 keys, 112 bytes)
+effaceable_is_disabled:12411: ================ no-effaceable-storage is ON ================
+keybag_operation:530: wrote APFS/container keybag (v2, 1 keys, 208 bytes)
+keybag_operation:530: wrote APFS/container keybag (v2, 2 keys, 112 bytes)
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 1 1 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 1 2 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 1 3 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 1 4 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 1 5 0 0 0 0 0 0]) -> err=0.
+AppleCredentialManagerUserClient: start: SUID=-1.
+ACM: createCredentialSet: Credential set created (auto=YES), CS[100]/2, LRU=0, mem=93(0), SUID=-1, pool=[2/256 1a:1n], usedByAge=[1w+:0 1w:0 1d:0 12h:0 1h:1 30m:0 10m:0 1m:1].
+"AppleVPKeyStore":pid:70,msgid:0,msgno:0:4190: user 029d39b27d6446ada8e57f224bbf34a6 unlock failed (-2)
+"AppleVPKeyStore":pid:70,:14003: operation failed (sel: 75 ret: e00002e2, -1)
+ACM: deleteCredentialSet: Deleting credential set, CS[100].
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 1 6 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 1 7 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 1 8 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 1 9 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 1 10 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 1 11 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 1 12 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 1 13 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 1 14 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 1 15 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 1 16 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 1 17 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 1 18 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 1 19 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 1 20 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 1 21 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 1 22 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 1 23 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 1 24 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 1 25 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 2 0 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 2 1 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 2 2 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 2 3 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 2 4 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 2 5 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 2 6 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 2 7 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 2 8 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 2 9 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 2 10 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 2 11 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 2 12 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 2 13 0 0 0 0 0 0]) -> err=0.
+ACM: _sendEventToCoreAnalytics: sending SUCCEEDED (name='com.apple.AppleCredentialManager.ResourceUsage', numFields=9, event=[1 2 14 0 0 0 0 0 0]) -> err=0.
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+clear_purgeability_log:1868: disk2s2 apfs_vnop_pageout : purge clearing purgeability on ino 33007 (com.apple.mobileassetd.Scheduler_4B3F1E03-3E71-4D8D-886D-2E0A4BB77CDA.MADAnalytics ; parent-id 29478)
+clear_purgeability_log:1868: disk2s2 apfs_vnop_pageout : purge clearing purgeability on ino 32968 (com.apple.mobileassetd.Download.Attempt_465F9C69-8067-46DE-86A4-D1F1B7D4AD20.MADAnalytics ; parent-id 29478)
+[RK-GMAC] rx 494104 (0 dropped), tx 417776 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 494130 (0 dropped), tx 417776 (0 dropped), DMA status 0x00000c84
+tx_flush:1344: disk2 xid 1271 tx stats: # 540 owait 37 14883us finish 543 bar2 540 f 56 enter 24 fq 66 71 2710us close 0us prep 1635us flush 7299us
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 494157 (0 dropped), tx 417776 (0 dropped), DMA status 0x00000c84
+AMFI: [non-fatal] unable to accelerate context: com.apple.netstat | 65285
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 494195 (0 dropped), tx 417787 (0 dropped), DMA status 0x00000c84
+[RK-GMAC] rx 494223 (0 dropped), tx 417787 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 494249 (0 dropped), tx 417787 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 494276 (0 dropped), tx 417787 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 494306 (0 dropped), tx 417787 (0 dropped), DMA status 0x00000c84
+tx_flush:1344: disk2 xid 1291 tx stats: # 560 owait 38 14529us finish 563 bar2 560 f 59 enter 17 fq 22 23 1499us close 64us prep 2711us flush 8253us
+[RK-GMAC] rx 494332 (0 dropped), tx 417787 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 494365 (0 dropped), tx 417787 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 494394 (0 dropped), tx 417787 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 494423 (0 dropped), tx 417787 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 494450 (0 dropped), tx 417787 (0 dropped), DMA status 0x00000c84
+[RK-GMAC] rx 494482 (0 dropped), tx 417787 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+[RK-GMAC] rx 494509 (0 dropped), tx 417789 (0 dropped), DMA status 0x00000c84
+"AppleVPKeyStore":pid:92,sel:7:8596: unexpected session uid: -1 requested by: bluetoothd (92)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002c2, -1)
+"AppleVPKeyStore":pid:92,:14003: operation failed (sel: 7 ret: e00002f0, -1)
+tx_flush:1344: disk2 xid 1311 tx stats: # 580 owait 38 14529us finish 583 bar2 580 f 63 enter 9 fq 12 16 2860us close 0us prep 1168us flush 5274us
